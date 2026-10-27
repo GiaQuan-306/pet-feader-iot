@@ -2,13 +2,64 @@
 
 Đã bổ sung cấu hình anti-overfeed bằng **giây**, chọn **S/M/L trước mỗi lần ăn thủ công**, và **lịch riêng cho từng ngày trong tuần** với khẩu phần riêng. Không có giới hạn khẩu phần mỗi giờ vì S/M/L chỉ là đơn vị khẩu phần theo yêu cầu. Chưa xây website hay Dashboard; dùng các nút Inject ngay trong editor Node-RED.
 
-## 1. Chạy dự án
+## 1. Tải và chạy Node-RED trên Windows
 
-1. Chạy Node-RED đang cài trên máy (`node-red`), mở `http://localhost:1880`.
-2. Dừng/xóa flow cũ trước khi import `flows.json`, tránh hai scheduler cùng gửi lệnh. Deploy flow mới.
-3. Mở project Wokwi trong `pet-feader-iot/wokwi`, dùng `sketch.ino`, `diagram.json` và `libraries.txt` đi kèm. Cần **ArduinoJson 7**, PubSubClient, ESP32Servo và LiquidCrystal I2C; Preferences có trong ESP32 core.
-4. Chạy mô phỏng, đợi telemetry xuất hiện trong Debug. Firmware và flow đều phải dùng bản mới vì giao thức cho ăn đã chuyển sang JSON.
-5. Khi ESP32 mới khởi động, máy chờ đủ thời gian anti-overfeed đang lưu trước lần ăn đầu. Mặc định là 10 giây.
+### Bước 1 — Cài Node.js (chỉ cần làm một lần)
+
+Tải bộ cài Windows `.msi` của **Node.js LTS** tại [nodejs.org](https://nodejs.org/en/download). Chạy bộ cài, giữ các tùy chọn mặc định và bấm Next → Install → Finish. Sau đó mở cửa sổ PowerShell mới.
+
+Kiểm tra:
+
+```powershell
+node --version
+npm.cmd --version
+```
+
+Nếu cả hai lệnh hiện số phiên bản thì có thể tiếp tục. Nếu máy đã có Node.js phù hợp, bỏ qua việc cài lại.
+
+### Bước 2 — Cài Node-RED (chỉ cần làm một lần)
+
+Trong PowerShell, chạy và đợi cài đặt hoàn tất:
+
+```powershell
+npm.cmd install -g node-red
+```
+
+Dùng `npm.cmd` để tránh lỗi PowerShell chặn file `npm.ps1`; không cần đổi Execution Policy. Cần Internet để tải các gói cài đặt. Tham khảo [hướng dẫn cài đặt chính thức cho Windows](https://nodered.org/docs/getting-started/windows).
+
+### Bước 3 — Khởi động và mở Node-RED
+
+Mở thư mục **`pet-feader-iot/node-red`** trong File Explorer, gõ `powershell` vào thanh địa chỉ rồi nhấn Enter. Trong cửa sổ vừa mở, chạy:
+
+```powershell
+node-red.cmd
+```
+
+Nếu báo không tìm thấy `node-red.cmd`, thử đường dẫn cài đặt mặc định:
+
+```powershell
+& "$env:APPDATA\npm\node-red.cmd"
+```
+
+Khi cửa sổ hiện thông báo server đang chạy, mở trình duyệt tại **http://localhost:1880**. Giữ cửa sổ PowerShell mở trong lúc dùng. Để dừng, quay lại cửa sổ đó và nhấn **Ctrl+C**. Những lần sau chỉ cần thực hiện bước 3; không cần cài lại.
+
+### Bước 4 — Import flow Pet Feeder
+
+1. Trên trang Node-RED, chọn **☰ → Import → select a file to import**.
+2. Chọn file **`flows.json`** trong cùng thư mục với README này (`pet-feader-iot/node-red/flows.json`).
+3. Bấm **Import → Deploy**. Nếu đã có flow Pet Feeder cũ, dừng/xóa flow cũ trước khi Deploy để tránh hai scheduler cùng gửi lệnh.
+4. Flow đã Deploy được Node-RED lưu lại; lần chạy sau không cần import lại, trừ khi bạn muốn cập nhật flow.
+
+### Bước 5 — Kết nối Wokwi và thử cho ăn
+
+1. Mở project Wokwi trong thư mục **`pet-feader-iot/wokwi`** (nằm cạnh thư mục `node-red`), dùng `sketch.ino`, `diagram.json` và `libraries.txt` đi kèm. Cần **ArduinoJson 7**, PubSubClient, ESP32Servo và LiquidCrystal I2C; Preferences có trong ESP32 core.
+2. Chỉ giữ **một file firmware `sketch.ino`** trong project Wokwi. Khi cập nhật, thay toàn bộ nội dung file cũ; không thêm bản thứ hai như `sketch01.ino`, vì sẽ gây lỗi định nghĩa trùng.
+3. Bấm chạy mô phỏng Wokwi. Trong Node-RED, mở bảng **Debug** bên phải và đợi telemetry xuất hiện. Firmware và flow đều phải dùng bản mới vì giao thức cho ăn đã chuyển sang JSON.
+4. Khi ESP32 mới khởi động, chờ đủ thời gian anti-overfeed đang lưu trước lần ăn đầu. Mặc định là 10 giây.
+5. Bấm ô vuông bên trái nút **Chọn S**, rồi bấm **CHO ĂN · cần chọn lại mỗi lần**. Quan sát servo trong Wokwi và kết quả `SUCCESS` trong Debug.
+6. Muốn tự cho ăn theo tuần, sửa rồi bấm các nút **LƯU lịch Thứ Hai (JSON)** đến **LƯU lịch Chủ nhật (JSON)** như phần 2 bên dưới.
+
+Nếu mở `localhost:1880` không được, kiểm tra cửa sổ PowerShell còn chạy và xem thông báo lỗi. Nếu báo cổng 1880 đã được sử dụng, thử mở trang đang chạy trước; tránh khởi động thêm một Node-RED nữa.
 
 Flow chỉ dùng node có sẵn của Node-RED, không cần cài Dashboard. Broker giữ nguyên `broker.hivemq.com:1883`; chỉ chạy một bộ điều khiển trên các topic chung. Broker public này dành cho demo.
 
@@ -42,9 +93,9 @@ Ví dụ, nhấp đúp **LƯU lịch Thứ Hai (JSON)** và sửa payload kiểu
 
 ```json
 [
-  {"time":"07:00","portion":"S"},
-  {"time":"12:00","portion":"M"},
-  {"time":"18:00","portion":"L"}
+  { "time": "07:00", "portion": "S" },
+  { "time": "12:00", "portion": "M" },
+  { "time": "18:00", "portion": "L" }
 ]
 ```
 
@@ -80,14 +131,14 @@ Tham khảo: [Node-RED context](https://nodered.org/docs/user-guide/context), [l
 
 ## 4. MQTT
 
-| Topic `iot/n05/petfeeder/…` | Payload / ý nghĩa |
-|---|---|
-| `cmd/feed` | `{"commandId":"unique-id","portion":"S","source":"MANUAL"}`; source là MANUAL, SCHEDULER hoặc BUTTON |
-| `cmd/config` | Chuỗi số giây, ví dụ `30`; chỉ đổi thời gian chờ |
-| `telemetry/stock` | `{"distanceCm":10.0,"foodLevelPercent":75,"status":"NORMAL","cooldownSeconds":30,"busy":false,"sensorValid":true}` |
-| `state` | `{"event":"FEED","source":"MANUAL","portion":"S","result":"SUCCESS","commandId":"unique-id"}` |
-| `state` | `{"event":"MANUAL_REQUEST"}` khi bấm nút vật lý |
-| `alert` | NORMAL / LOW_STOCK / EMPTY |
+| Topic `iot/n05/petfeeder/…` | Payload / ý nghĩa                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `cmd/feed`                  | `{"commandId":"unique-id","portion":"S","source":"MANUAL"}`; source là MANUAL, SCHEDULER hoặc BUTTON               |
+| `cmd/config`                | Chuỗi số giây, ví dụ `30`; chỉ đổi thời gian chờ                                                                   |
+| `telemetry/stock`           | `{"distanceCm":10.0,"foodLevelPercent":75,"status":"NORMAL","cooldownSeconds":30,"busy":false,"sensorValid":true}` |
+| `state`                     | `{"event":"FEED","source":"MANUAL","portion":"S","result":"SUCCESS","commandId":"unique-id"}`                      |
+| `state`                     | `{"event":"MANUAL_REQUEST"}` khi bấm nút vật lý                                                                    |
+| `alert`                     | NORMAL / LOW_STOCK / EMPTY                                                                                         |
 
 Các lệnh **không retain**, QoS 0. Raw `S/M/L` cũ bị từ chối; cần gửi JSON có `commandId`. ESP32 bỏ qua 32 ID gần nhất trong RAM để giảm phát lại lệnh trùng. Đây không phải lưu trữ chống phát lại qua reset. Kết quả gồm STARTED, SUCCESS, REJECTED_BUSY, REJECTED_TOO_SOON, REJECTED_SENSOR, REJECTED_EMPTY, REJECTED_INVALID_PORTION và REJECTED_INVALID_COMMAND. SUCCESS xác nhận đã chạy chu trình servo, không chứng minh lượng thức ăn thực sự đã rơi.
 
