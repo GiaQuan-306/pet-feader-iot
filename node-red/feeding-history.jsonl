@@ -1,0 +1,10 @@
+{"timestamp":"2026-10-27T11:52:57.654Z","localTime":"18:52:57 27/10/2026","event":"FEED","source":"MANUAL","portion":"S","result":"STARTED","commandId":"mvqmmcd4-06xt9o1q"}
+{"timestamp":"2026-10-27T11:52:58.984Z","localTime":"18:52:58 27/10/2026","event":"FEED","source":"MANUAL","portion":"S","result":"SUCCESS","commandId":"mvqmmcd4-06xt9o1q"}
+{"timestamp":"2026-10-27T11:53:33.764Z","localTime":"18:53:33 27/10/2026","event":"FEED","source":"MANUAL","portion":"L","result":"STARTED","commandId":"mvqmn48e-ykdqdszm"}
+{"timestamp":"2026-10-27T11:53:36.607Z","localTime":"18:53:36 27/10/2026","event":"FEED","source":"MANUAL","portion":"L","result":"SUCCESS","commandId":"mvqmn48e-ykdqdszm"}
+{"timestamp":"2026-10-27T11:53:49.280Z","localTime":"18:53:49 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mvqmng50-g3hsyvwg"}
+{"timestamp":"2026-10-27T11:56:46.359Z","localTime":"18:56:46 27/10/2026","event":"FEED","source":"MANUAL","portion":"L","result":"STARTED","commandId":"mvqmr8uf-uwhusma9"}
+{"timestamp":"2026-10-27T11:56:49.201Z","localTime":"18:56:49 27/10/2026","event":"FEED","source":"MANUAL","portion":"L","result":"SUCCESS","commandId":"mvqmr8uf-uwhusma9"}
+{"timestamp":"2026-10-27T11:56:54.865Z","localTime":"18:56:54 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mvqmrfc1-ezllhfqz"}
+{"timestamp":"2026-10-27T11:57:01.242Z","localTime":"18:57:01 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mvqmrkc1-ukp301hg"}
+{"timestamp":"2026-10-27T11:57:03.290Z","localTime":"18:57:03 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mvqmrkc1-ukp301hg"}

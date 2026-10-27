@@ -1,0 +1,835 @@
+[
+    {
+        "id": "9b23ee9d4b484e86",
+        "type": "tab",
+        "label": "N05 PetFeeder - Middleware",
+        "disabled": false,
+        "info": "Điều khiển bằng nút Inject trong editor. Xem README. Cần firmware V3 đi kèm; không cần Dashboard. Lịch mặc định rỗng đến khi bấm LƯU lịch."
+    },
+    {
+        "id": "3d8638159e184dd0",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public (N05)",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {}
+    },
+    {
+        "id": "d6a93eadf53c424b",
+        "type": "comment",
+        "z": "9b23ee9d4b484e86",
+        "name": "01 · MQTT Telemetry & Automation Rule",
+        "info": "",
+        "x": 200,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "ee519bf255b64a46",
+        "type": "mqtt in",
+        "z": "9b23ee9d4b484e86",
+        "name": "MQTT IN · Stock",
+        "topic": "iot/n05/petfeeder/telemetry/stock",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "3d8638159e184dd0",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 130,
+        "wires": [
+            [
+                "fa2435324deb4795"
+            ]
+        ]
+    },
+    {
+        "id": "fa2435324deb4795",
+        "type": "json",
+        "z": "9b23ee9d4b484e86",
+        "name": "Parse Stock JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 435,
+        "y": 130,
+        "wires": [
+            [
+                "f2535502317546e4"
+            ]
+        ]
+    },
+    {
+        "id": "f2535502317546e4",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Validate · Update · Deduplicate",
+        "func": "const p = msg.payload;\nif (!p || typeof p !== 'object' || !Number.isFinite(p.distanceCm) ||\n    !Number.isInteger(p.foodLevelPercent) || p.foodLevelPercent < 0 || p.foodLevelPercent > 100) {\n    node.warn('Invalid stock payload; ignored');\n    return [null, null];\n}\nconst threshold = Number(env.get('PETFEEDER_LOW_THRESHOLD') || 25);\nconst nowMs = Date.now();\nconst timestamp = new Date(nowMs).toISOString();\nconst localTime = new Date(nowMs).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});\nconst status = p.foodLevelPercent === 0 ? 'EMPTY' :\n               p.foodLevelPercent <= threshold ? 'LOW_STOCK' : 'NORMAL';\nconst previous = flow.get('stockCondition');\nconst deviceWasOffline = flow.get('deviceOffline') === true;\nflow.set('lastStock',{level:p.foodLevelPercent,distanceCm:p.distanceCm,status:status,at:nowMs,cooldownSeconds:p.cooldownSeconds,busy:p.busy,sensorValid:p.sensorValid});\nflow.set('deviceOffline',false);\nflow.set('stockCondition',status);\nconst events = [];\nif (deviceWasOffline) {\n    events.push({payload:{timestamp,localTime,event:'DEVICE_ONLINE',reason:'Telemetry received'}});\n}\nif (status !== previous) {\n    events.push({payload:{timestamp,localTime,event:status,previousStatus:previous || null,\n            foodLevelPercent:p.foodLevelPercent,distanceCm:p.distanceCm,\n            origin:'TELEMETRY_DERIVED'}});\n}\nreturn [{payload:{distanceCm:p.distanceCm,foodLevelPercent:p.foodLevelPercent,status,\n                  timestamp,localTime}}, events.length ? events : null];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 140,
+        "wires": [
+            [
+                "4958edc6cb6147eb"
+            ],
+            [
+                "54414551b74c4845"
+            ]
+        ]
+    },
+    {
+        "id": "4958edc6cb6147eb",
+        "type": "debug",
+        "z": "9b23ee9d4b484e86",
+        "name": "Telemetry → dashboard-ready",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 1090,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "5e2448adafcc4ada",
+        "type": "comment",
+        "z": "9b23ee9d4b484e86",
+        "name": "02 · ESP32 Feed State & Feeding History",
+        "info": "",
+        "x": 240,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "5b816e3431844dcf",
+        "type": "mqtt in",
+        "z": "9b23ee9d4b484e86",
+        "name": "MQTT IN · Feed State",
+        "topic": "iot/n05/petfeeder/state",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "3d8638159e184dd0",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 300,
+        "wires": [
+            [
+                "bcda8c62a16b48b2"
+            ]
+        ]
+    },
+    {
+        "id": "bcda8c62a16b48b2",
+        "type": "json",
+        "z": "9b23ee9d4b484e86",
+        "name": "Parse State JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 435,
+        "y": 300,
+        "wires": [
+            [
+                "9aa4866e608e45c9",
+                "control_state_route"
+            ]
+        ]
+    },
+    {
+        "id": "9aa4866e608e45c9",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Normalize Feed State",
+        "func": "if (msg.payload && msg.payload.event === 'MANUAL_REQUEST') return [null,null];\nconst p = msg.payload;\nif (!p || p.event !== 'FEED' || typeof p.source !== 'string' ||\n    typeof p.portion !== 'string' || typeof p.result !== 'string') {\n    node.warn('Invalid FEED state; ignored');\n    return [null, null];\n}\nconst now = new Date();\nconst entry = {timestamp:now.toISOString(),\n    localTime:now.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}),\n    event:'FEED',source:p.source,portion:p.portion,result:p.result,commandId:p.commandId || null};\n// source=MQTT means ESP32 received a remote command. Firmware has no commandId,\n// so we must not claim this ACK belongs to a specific scheduler request.\nreturn [{payload:entry},{payload:{...entry,event:'FEED_STATE'}}];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 665,
+        "y": 300,
+        "wires": [
+            [
+                "f59f049837234d45",
+                "646f6a1df6044ef1"
+            ],
+            [
+                "54414551b74c4845"
+            ]
+        ]
+    },
+    {
+        "id": "f59f049837234d45",
+        "type": "debug",
+        "z": "9b23ee9d4b484e86",
+        "name": "ESP32 result / state",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 930,
+        "y": 285,
+        "wires": []
+    },
+    {
+        "id": "3c582dd2cbc14a56",
+        "type": "comment",
+        "z": "9b23ee9d4b484e86",
+        "name": "03 · Raw ESP32 Alert (no duplicate rule log)",
+        "info": "",
+        "x": 210,
+        "y": 405,
+        "wires": []
+    },
+    {
+        "id": "7f4980548db645c2",
+        "type": "mqtt in",
+        "z": "9b23ee9d4b484e86",
+        "name": "MQTT IN · Raw Alert",
+        "topic": "iot/n05/petfeeder/alert",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "3d8638159e184dd0",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 465,
+        "wires": [
+            [
+                "f1009fa1ec6e4b12"
+            ]
+        ]
+    },
+    {
+        "id": "f1009fa1ec6e4b12",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Validate Raw Alert",
+        "func": "const raw = String(msg.payload).trim();\nif (!['NORMAL','LOW_STOCK','EMPTY'].includes(raw)) {\n    node.warn('Unexpected ESP32 alert payload: '+raw);\n    return null;\n}\nmsg.payload = {source:'ESP32_ALERT',status:raw,\n    receivedAt:new Date().toISOString()};\n// Raw alerts are shown here; warning events are logged by telemetry state\n// transitions, avoiding duplicate LOW_STOCK/EMPTY entries.\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 465,
+        "y": 465,
+        "wires": [
+            [
+                "8ebdeb3e9ba04c70"
+            ]
+        ]
+    },
+    {
+        "id": "8ebdeb3e9ba04c70",
+        "type": "debug",
+        "z": "9b23ee9d4b484e86",
+        "name": "ESP32 raw alert",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 695,
+        "y": 465,
+        "wires": []
+    },
+    {
+        "id": "47f23486a20b4559",
+        "type": "comment",
+        "z": "9b23ee9d4b484e86",
+        "name": "04 · Nút chọn S/M/L → Cho ăn; sửa Inject cấu hình rồi bấm áp dụng",
+        "info": "",
+        "x": 280,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "1cadaa7215fb4a50",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Điều khiển · chọn / lịch / anti-overfeed",
+        "func": "// Embedded into flows.json by scripts/build-flow.js. Three outputs: MQTT, event, UI/debug.\nconst now = Date.now();\nconst cfg = flow.get('feederConfig') || {cooldownSeconds:10, schedule:[]};\nconst commands = [], events = [], notices = [];\nfunction event(result, detail={}) {\n    const p = {timestamp:new Date(now).toISOString(),event:'CONTROL',result,...detail};\n    events.push({payload:p}); notices.push({payload:p});\n}\nfunction save() { flow.set('feederConfig',cfg); }\nfunction sendConfig() {\n    commands.push({topic:'iot/n05/petfeeder/cmd/config',payload:String(cfg.cooldownSeconds),qos:'0',retain:false});\n}\nfunction feed(portion, origin, slot='') {\n    const stock = flow.get('lastStock');\n    let reason = '';\n    if (!['S','M','L'].includes(portion)) reason='SELECT_PORTION_FIRST';\n    else if (!stock || now-stock.at>10000 || stock.sensorValid === false) reason='NO_FRESH_TELEMETRY';\n    else if (stock.level===0) reason='EMPTY';\n    else if (stock.cooldownSeconds !== cfg.cooldownSeconds) reason='CONFIG_NOT_CONFIRMED';\n    else if (flow.get('pendingFeed')) reason='COMMAND_PENDING';\n    else if (stock.busy) reason='DEVICE_BUSY';\n    else if (now-(flow.get('lastFeedSuccess') || 0)<cfg.cooldownSeconds*1000) reason='TOO_SOON';\n    if (reason) { event('BLOCKED',{reason,portion,origin,slot}); return; }\n    const commandId = now.toString(36)+'-'+Math.random().toString(36).slice(2,10);\n    // Reserve synchronously BEFORE publishing. A lost ACK requires explicit unlock, never auto-retry.\n    flow.set('pendingFeed',{commandId,at:now,portion,origin,slot});\n    commands.push({topic:'iot/n05/petfeeder/cmd/feed',payload:JSON.stringify({commandId,portion,source:origin}),qos:'0',retain:false});\n    event('COMMAND_ISSUED',{commandId,portion,origin,slot});\n}\nconst action = msg.topic;\nif (action==='select') {\n    if (['S','M','L'].includes(msg.payload)) { context.set('selection',msg.payload); event('PORTION_SELECTED',{portion:msg.payload}); }\n    else event('BLOCKED',{reason:'INVALID_PORTION'});\n} else if (action==='manual') {\n    const portion = context.get('selection');\n    context.set('selection',null); // Every attempt needs a new explicit selection.\n    feed(portion,'MANUAL');\n} else if (action==='cooldown') {\n    const value = msg.payload;\n    if (!Number.isInteger(value) || value<1 || value>86400) event('BLOCKED',{reason:'COOLDOWN_MUST_BE_INTEGER_1_86400'});\n    else { cfg.cooldownSeconds=value; save(); sendConfig(); event('CONFIG_SAVED',{cooldownSeconds:value}); }\n} else if (action==='schedule') {\n    const list=msg.payload;\n    if (!Array.isArray(list) || list.length>48 || list.some(s=>!s || typeof s.time!=='string' || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(s.time) || !['S','M','L'].includes(s.portion)) || new Set(list.map(s=>s.time)).size!==list.length) {\n        event('BLOCKED',{reason:'INVALID_SCHEDULE'});\n    } else { cfg.schedule=list.map(s=>({time:s.time,portion:s.portion})); save(); event('SCHEDULE_SAVED',{schedule:cfg.schedule}); }\n} else if (action==='state') {\n    const p=msg.payload;\n    if (p && p.event==='MANUAL_REQUEST') {\n        const portion=context.get('selection'); context.set('selection',null); feed(portion,'BUTTON');\n    } else if (p && p.event==='FEED') {\n        const pending=flow.get('pendingFeed');\n        if (p.result==='SUCCESS') flow.set('lastFeedSuccess',now);\n        if (pending && p.commandId===pending.commandId && p.result!=='STARTED') flow.set('pendingFeed',null);\n        if (!flow.get('pendingFeed')) node.status({fill:'green',shape:'dot',text:p.result});\n        notices.push({payload:p});\n    }\n} else if (action==='unlock') {\n    const stock=flow.get('lastStock');\n    if (!stock || now-stock.at>10000 || stock.busy!==false) event('BLOCKED',{reason:'DEVICE_MUST_BE_ONLINE_AND_IDLE'});\n    else { flow.set('pendingFeed',null); flow.set('lastFeedSuccess',now); event('UNLOCKED_WAIT_COOLDOWN'); }\n} else if (action==='tick') {\n    const stock=flow.get('lastStock');\n    if (!stock || stock.cooldownSeconds!==cfg.cooldownSeconds) sendConfig();\n    const pending=flow.get('pendingFeed');\n    if (pending && now-pending.at>15000) node.status({fill:'red',shape:'ring',text:'ACK timeout: inspect device, then unlock'});\n    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));\n    const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));\n    const date=`${v.year}-${v.month}-${v.day}`, time=`${v.hour}:${v.minute}`;\n    const seen=flow.get('scheduleSeen') || {};\n    for (const key of Object.keys(seen)) if (!key.startsWith(date+'|')) delete seen[key];\n    for (const s of cfg.schedule) {\n        const key=date+'|'+s.time;\n        if (s.time===time && !seen[key]) {\n            seen[key]=true; flow.set('scheduleSeen',seen);\n            feed(s.portion,'SCHEDULER',key); // Blocked slots are logged, never queued for surprise feeding.\n        }\n    }\n    flow.set('scheduleSeen',seen);\n} else if (action==='inspect') {\n    notices.push({payload:{config:cfg,selected:context.get('selection') || null,pending:flow.get('pendingFeed') || null,stock:flow.get('lastStock') || null}});\n}\nreturn [commands.length?commands:null,events.length?events:null,notices.length?notices:null];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "context.set('selection',null);",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 800,
+        "wires": [
+            [
+                "2b00a85dd4004948"
+            ],
+            [
+                "54414551b74c4845"
+            ],
+            [
+                "c18fa092f71c4ce8"
+            ]
+        ]
+    },
+    {
+        "id": "2b00a85dd4004948",
+        "type": "mqtt out",
+        "z": "9b23ee9d4b484e86",
+        "name": "MQTT OUT · Feed / Config (không retain)",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "3d8638159e184dd0",
+        "x": 1140,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "c18fa092f71c4ce8",
+        "type": "debug",
+        "z": "9b23ee9d4b484e86",
+        "name": "Điều khiển / kết quả / cấu hình",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 1140,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "a03890db78994be8",
+        "type": "comment",
+        "z": "9b23ee9d4b484e86",
+        "name": "05 · Device Telemetry Watchdog & Broker Status",
+        "info": "",
+        "x": 290,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "76662ab373aa4d60",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "Check device every 5s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 230,
+        "y": 1150,
+        "wires": [
+            [
+                "4eefa215f2c044a0"
+            ]
+        ]
+    },
+    {
+        "id": "4eefa215f2c044a0",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Device Offline if >12s",
+        "func": "const stock = flow.get('lastStock');\nif (!stock || !Number.isFinite(stock.at)) return null;\nif (Date.now() - stock.at <= 12000) return null;\nif (flow.get('deviceOffline')) return null;\nflow.set('deviceOffline',true);\nconst now = new Date();\nreturn {payload:{timestamp:now.toISOString(),localTime:now.toLocaleString('vi-VN',\n    {timeZone:'Asia/Ho_Chi_Minh'}),event:'DEVICE_OFFLINE',\n    reason:'No valid telemetry for >12 seconds'}};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 1150,
+        "wires": [
+            [
+                "54414551b74c4845"
+            ]
+        ]
+    },
+    {
+        "id": "771558d1dddb49fd",
+        "type": "status",
+        "z": "9b23ee9d4b484e86",
+        "name": "MQTT Broker Connection Status",
+        "scope": [
+            "ee519bf255b64a46"
+        ],
+        "x": 230,
+        "y": 1230,
+        "wires": [
+            [
+                "e2406b6f91eb4bc8"
+            ]
+        ]
+    },
+    {
+        "id": "e2406b6f91eb4bc8",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Broker Status Change",
+        "func": "const status = msg.status && msg.status.text ? msg.status.text : 'unknown';\nif (flow.get('mqttBrokerStatus') === status) return null;\nflow.set('mqttBrokerStatus',status);\nconst now=new Date();\nreturn {payload:{timestamp:now.toISOString(),localTime:now.toLocaleString('vi-VN',\n    {timeZone:'Asia/Ho_Chi_Minh'}),event:'MQTT_BROKER_STATUS',status,\n    note:'Broker connection does NOT prove ESP32 is online'}};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 570,
+        "y": 1230,
+        "wires": [
+            [
+                "54414551b74c4845"
+            ]
+        ]
+    },
+    {
+        "id": "2bad7a9ee40641e3",
+        "type": "comment",
+        "z": "9b23ee9d4b484e86",
+        "name": "06 · Durable JSONL Logging (PETFEEDER_LOG_DIR)",
+        "info": "",
+        "x": 300,
+        "y": 1320,
+        "wires": []
+    },
+    {
+        "id": "646f6a1df6044ef1",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Prepare feeding-history.jsonl",
+        "func": "let dir=String(env.get('PETFEEDER_LOG_DIR') || '.');\ndir=dir.replace(/[\\\\/]+$/,'') || '.';\nmsg.filename=dir+'/feeding-history.jsonl';\nmsg.payload=JSON.stringify(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 340,
+        "wires": [
+            [
+                "78c6e6ac355a4cff"
+            ]
+        ]
+    },
+    {
+        "id": "54414551b74c4845",
+        "type": "function",
+        "z": "9b23ee9d4b484e86",
+        "name": "Prepare events.jsonl",
+        "func": "let dir=String(env.get('PETFEEDER_LOG_DIR') || '.');\ndir=dir.replace(/[\\\\/]+$/,'') || '.';\nmsg.filename=dir+'/events.jsonl';\nmsg.payload=JSON.stringify(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1090,
+        "y": 1420,
+        "wires": [
+            [
+                "0deb1300249c4b6f"
+            ]
+        ]
+    },
+    {
+        "id": "78c6e6ac355a4cff",
+        "type": "file",
+        "z": "9b23ee9d4b484e86",
+        "name": "APPEND · Feeding History",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 1300,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0deb1300249c4b6f",
+        "type": "file",
+        "z": "9b23ee9d4b484e86",
+        "name": "APPEND · Event Log",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 1410,
+        "y": 1420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5fa98b5fd6fb4956",
+        "type": "catch",
+        "z": "9b23ee9d4b484e86",
+        "name": "File / JSON errors",
+        "scope": [
+            "fa2435324deb4795",
+            "bcda8c62a16b48b2",
+            "78c6e6ac355a4cff",
+            "0deb1300249c4b6f"
+        ],
+        "uncaught": false,
+        "x": 230,
+        "y": 1500,
+        "wires": [
+            [
+                "063b05d45e5e4bc9"
+            ]
+        ]
+    },
+    {
+        "id": "063b05d45e5e4bc9",
+        "type": "debug",
+        "z": "9b23ee9d4b484e86",
+        "name": "ERRORS · inspect node",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 570,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "control_state_route",
+        "type": "change",
+        "z": "9b23ee9d4b484e86",
+        "name": "State → controller",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "state",
+                "tot": "str"
+            }
+        ],
+        "x": 460,
+        "y": 370,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "select_S",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "Chọn S",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "select",
+        "payload": "S",
+        "payloadType": "str",
+        "x": 230,
+        "y": 610,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "select_M",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "Chọn M",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "select",
+        "payload": "M",
+        "payloadType": "str",
+        "x": 230,
+        "y": 650,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "select_L",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "Chọn L",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "select",
+        "payload": "L",
+        "payloadType": "str",
+        "x": 230,
+        "y": 690,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "manual_feed",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "CHO ĂN · cần chọn lại mỗi lần",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "manual",
+        "payload": "",
+        "payloadType": "str",
+        "x": 230,
+        "y": 740,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "set_cooldown",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "ÁP DỤNG thời gian chờ (giây)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "cooldown",
+        "payload": "10",
+        "payloadType": "num",
+        "x": 230,
+        "y": 790,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "set_schedule",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "LƯU lịch trong ngày (JSON)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "schedule",
+        "payload": "[{\"time\":\"07:00\",\"portion\":\"S\"},{\"time\":\"12:00\",\"portion\":\"M\"},{\"time\":\"18:00\",\"portion\":\"L\"}]",
+        "payloadType": "json",
+        "x": 230,
+        "y": 840,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "control_tick",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "Scheduler · mỗi giây",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 2,
+        "topic": "tick",
+        "payload": "",
+        "payloadType": "str",
+        "x": 230,
+        "y": 890,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "control_inspect",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "XEM cấu hình / lựa chọn / trạng thái",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "inspect",
+        "payload": "",
+        "payloadType": "str",
+        "x": 230,
+        "y": 940,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    },
+    {
+        "id": "control_unlock",
+        "type": "inject",
+        "z": "9b23ee9d4b484e86",
+        "name": "MỞ KHÓA sau khi kiểm tra ACK bị mất",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 2,
+        "topic": "unlock",
+        "payload": "",
+        "payloadType": "str",
+        "x": 230,
+        "y": 990,
+        "wires": [
+            [
+                "1cadaa7215fb4a50"
+            ]
+        ]
+    }
+]

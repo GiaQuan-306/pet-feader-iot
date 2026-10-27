@@ -1,0 +1,48 @@
+{"timestamp":"2026-10-27T11:46:32.352Z","localTime":"18:46:32 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connecting","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T11:46:32.728Z","localTime":"18:46:32 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connected","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T11:52:13.214Z","localTime":"18:52:13 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connecting","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T11:52:17.170Z","localTime":"18:52:17 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connected","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T11:52:19.102Z","localTime":"18:52:19 27/10/2026","event":"NORMAL","previousStatus":null,"foodLevelPercent":75,"distanceCm":10,"origin":"TELEMETRY_DERIVED"}
+{"timestamp":"2026-10-27T11:52:24.171Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"S"}
+{"timestamp":"2026-10-27T11:52:57.112Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mvqmmcd4-06xt9o1q","portion":"S","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:52:57.654Z","localTime":"18:52:57 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"S","result":"STARTED","commandId":"mvqmmcd4-06xt9o1q"}
+{"timestamp":"2026-10-27T11:52:58.984Z","localTime":"18:52:58 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"S","result":"SUCCESS","commandId":"mvqmmcd4-06xt9o1q"}
+{"timestamp":"2026-10-27T11:53:01.201Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-10-27T11:53:02.681Z","event":"CONTROL","result":"BLOCKED","reason":"TOO_SOON","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:05.710Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-10-27T11:53:07.631Z","event":"CONTROL","result":"BLOCKED","reason":"TOO_SOON","portion":"L","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:20.381Z","event":"CONTROL","result":"BLOCKED","reason":"SELECT_PORTION_FIRST","portion":null,"origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:29.061Z","event":"CONTROL","result":"BLOCKED","reason":"SELECT_PORTION_FIRST","portion":null,"origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:32.170Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-10-27T11:53:33.230Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mvqmn48e-ykdqdszm","portion":"L","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:33.764Z","localTime":"18:53:33 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"L","result":"STARTED","commandId":"mvqmn48e-ykdqdszm"}
+{"timestamp":"2026-10-27T11:53:36.607Z","localTime":"18:53:36 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"L","result":"SUCCESS","commandId":"mvqmn48e-ykdqdszm"}
+{"timestamp":"2026-10-27T11:53:37.311Z","event":"CONTROL","result":"BLOCKED","reason":"SELECT_PORTION_FIRST","portion":null,"origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:38.670Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-10-27T11:53:39.570Z","event":"CONTROL","result":"BLOCKED","reason":"TOO_SOON","portion":"L","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:41.961Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-10-27T11:53:43.461Z","event":"CONTROL","result":"BLOCKED","reason":"TOO_SOON","portion":"L","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:47.980Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-10-27T11:53:48.660Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mvqmng50-g3hsyvwg","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:53:49.280Z","localTime":"18:53:49 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mvqmng50-g3hsyvwg"}
+{"timestamp":"2026-10-27T11:55:01.050Z","event":"CONTROL","result":"SCHEDULE_SAVED","schedule":[{"time":"07:00","portion":"S"},{"time":"12:00","portion":"M"},{"time":"18:00","portion":"L"}]}
+{"timestamp":"2026-10-27T11:55:07.331Z","event":"CONTROL","result":"CONFIG_SAVED","cooldownSeconds":10}
+{"timestamp":"2026-10-27T11:56:18.707Z","localTime":"18:56:18 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connecting","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T11:56:19.094Z","localTime":"18:56:19 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connected","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T11:56:24.862Z","event":"CONTROL","result":"CONFIG_SAVED","cooldownSeconds":5}
+{"timestamp":"2026-10-27T11:56:44.531Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-10-27T11:56:45.831Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mvqmr8uf-uwhusma9","portion":"L","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:56:46.359Z","localTime":"18:56:46 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"L","result":"STARTED","commandId":"mvqmr8uf-uwhusma9"}
+{"timestamp":"2026-10-27T11:56:49.201Z","localTime":"18:56:49 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"L","result":"SUCCESS","commandId":"mvqmr8uf-uwhusma9"}
+{"timestamp":"2026-10-27T11:56:52.111Z","event":"CONTROL","result":"BLOCKED","reason":"SELECT_PORTION_FIRST","portion":null,"origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:56:53.390Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-10-27T11:56:54.241Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mvqmrfc1-ezllhfqz","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:56:54.865Z","localTime":"18:56:54 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mvqmrfc1-ezllhfqz"}
+{"timestamp":"2026-10-27T11:56:57.101Z","event":"CONTROL","result":"BLOCKED","reason":"SELECT_PORTION_FIRST","portion":null,"origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:57:00.032Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-10-27T11:57:00.721Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mvqmrkc1-ukp301hg","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-10-27T11:57:01.242Z","localTime":"18:57:01 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mvqmrkc1-ukp301hg"}
+{"timestamp":"2026-10-27T11:57:03.290Z","localTime":"18:57:03 27/10/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mvqmrkc1-ukp301hg"}
+{"timestamp":"2026-10-27T11:57:33.808Z","localTime":"18:57:33 27/10/2026","event":"DEVICE_OFFLINE","reason":"No valid telemetry for >12 seconds"}
+{"timestamp":"2026-10-27T12:05:29.494Z","localTime":"19:05:29 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connecting","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-10-27T12:05:34.119Z","localTime":"19:05:34 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connected","note":"Broker connection does NOT prove ESP32 is online"}
