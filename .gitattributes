@@ -1,0 +1,2 @@
+node-red/**/*.js text eol=lf
+node-red/flows.json text eol=lf

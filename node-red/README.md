@@ -84,6 +84,8 @@ Nút vật lý GPIO23 được giữ lại, nhưng chỉ gửi `MANUAL_REQUEST` 
 - Node-RED gửi cấu hình tới ESP32. Chờ telemetry xác nhận `cooldownSeconds` bằng giá trị vừa lưu; khi chưa đồng bộ, lệnh ăn bị chặn `CONFIG_NOT_CONFIRMED`.
 - Thời gian chờ tính từ khi lần ăn trước **hoàn tất**, áp dụng cho cả thủ công, lịch và nút vật lý. ESP32 lưu cấu hình trong NVS bằng Preferences.
 - Khi lệnh đang chờ kết quả, Node-RED khóa ngay bằng `pendingFeed`; ESP32 cũng khóa servo bằng `feeding`. Hai lần nhấn sát nhau không tạo hai lần ăn.
+- Lưu cooldown hoặc lịch đều phải qua kiểm tra xung đột cho cả tuần. Nếu không hợp lệ, Debug trả `BLOCKED` với `reason: SCHEDULE_COOLDOWN_CONFLICT`, hai mốc `previous`/`next`, `gapSeconds` và `requiredSeconds`; cấu hình cũ được giữ nguyên và không gửi cấu hình bị từ chối xuống ESP32.
+- Khi chưa có telemetry mới xác nhận, cấu hình được gửi lại tối đa mỗi **5 giây** cho cùng một giá trị. `CONFIG_SYNC_PENDING` cho biết đang chờ, `CONFIG_SYNCED` cho biết đã xác nhận. Lệnh ăn vẫn bị chặn khi cấu hình chưa khớp hoặc telemetry cũ.
 
 ### Lập lịch riêng cho từng ngày trong tuần
 
@@ -105,15 +107,21 @@ Deploy rồi **bấm Inject của Thứ Hai để lưu**. Thứ Hai sẽ tự ch
 
 Mỗi ngày tối đa 48 mốc giờ, định dạng `HH:mm`, không trùng giờ trong cùng ngày, khẩu phần bắt buộc là S/M/L. Hai ngày khác nhau được dùng cùng giờ với khẩu phần khác nhau. Dữ liệu sai bị từ chối và giữ lịch cũ.
 
+Khoảng cách tối thiểu giữa hai bữa là **cooldown + thời gian mở servo của bữa trước + 300 ms đóng servo + 2 giây dự phòng**. Ví dụ, cooldown 30 phút và bữa trước khẩu phần L yêu cầu ít nhất 1803,8 giây. Kiểm tra bao gồm hai ngày kế tiếp có bữa, ngày nghỉ `[]` và vòng Chủ nhật → Thứ Hai. Lịch 07:00/12:00/18:00 hợp lệ với cooldown 30 phút, bị từ chối với cooldown 6 giờ. Khoảng dự phòng hữu hạn không bảo đảm bữa sẽ chạy nếu thiết bị hoặc mạng bị trễ lâu; khi đó vẫn giữ cooldown và ghi lý do bỏ qua.
+
+Cho ăn thủ công và nút vật lý phải giữ bữa theo lịch sắp tới: nếu một lần ăn mới chưa thể hoàn tất cooldown trước bữa đó, Debug báo `UPCOMING_SCHEDULE_CONFLICT` kèm `nextSchedule`. Một mốc trong phút hiện tại chưa được scheduler xử lý cũng được ưu tiên. Mốc đã xử lý không chặn thủ công thêm lần nữa ngoài các guard thông thường.
+
 Lịch **lặp lại mỗi tuần**, tự chạy theo **Asia/Ho_Chi_Minh (UTC+7)**, cả thứ và giờ đều không phụ thuộc timezone Windows. Không cần chọn khẩu phần thủ công cho lịch. Bản cài mới có cả 7 ngày rỗng; mẫu trong Inject chỉ kích hoạt sau khi bạn bấm lưu từng ngày. Scheduler kiểm tra mỗi giây, tối đa một lần cho mỗi mốc giờ trong ngày. Nếu Node-RED bắt đầu giữa phút đã hẹn, mốc đó có thể chạy trong phần còn lại của phút. Nếu chương trình ngừng qua cả phút hẹn thì không chạy bù.
 
 **Nâng cấp từ lịch hằng ngày cũ:** nếu giữ nguyên flow context, controller tự sao chép lịch cũ sang cả 7 ngày để giữ hoạt động hiện tại. Sau đó chỉnh riêng từng ngày. Trong Debug của nút **XEM cấu hình / lựa chọn / trạng thái**, trường `config.weeklySchedule` dùng khóa `1` = Thứ Hai đến `7` = Chủ nhật. Các thao tác lịch mới không cần thay firmware V3.
 
-Nếu đến giờ nhưng kho rỗng, telemetry cũ, đang ăn hoặc còn cooldown, lần ăn bị chặn và được log; không xếp hàng chạy lại sau đó. Bấm **XEM cấu hình / lựa chọn / trạng thái** để xem cấu hình thực sự đang lưu.
+Nếu đến giờ nhưng kho rỗng, telemetry cũ, đang ăn hoặc còn cooldown, ghi `SCHEDULE_SKIPPED` kèm `reason`, `origin` và `slot`; không xếp hàng chạy lại sau đó. ESP32 trả `REJECTED_*` cho lệnh lịch cũng được ghi thành một sự kiện bỏ qua. Cấu hình cũ được nâng cấp nhưng còn xung đột sẽ xuất hiện trong `scheduleConflict` khi bấm **XEM cấu hình / lựa chọn / trạng thái**; các mốc của lịch đó bị bỏ qua cho tới khi sửa cấu hình hợp lệ.
 
 ### Khi mất phản hồi
 
 Nếu quá 15 giây chưa có phản hồi cuối cùng đúng `commandId`, controller hiện trạng thái đỏ và giữ khóa; không tự gửi lại vì servo có thể đã chạy. Kiểm tra thiết bị và lịch sử trước, chờ telemetry mới có `busy:false`, rồi bấm **MỞ KHÓA sau khi kiểm tra ACK bị mất**. Sau khi mở khóa, vẫn phải chờ đủ cooldown và chọn lại khẩu phần.
+
+`STARTED` giữ khóa; `SUCCESS` đúng ID cập nhật thời điểm hoàn tất và mở khóa; các `REJECTED_*` được hỗ trợ chỉ kết thúc lệnh đúng ID. ACK sai ID, trạng thái lạ hoặc ACK trùng được ghi `ACK_IGNORED`, không sửa trạng thái hay tạo bản ghi Feeding History trùng. `ACK_TIMEOUT` chỉ được ghi một lần cho mỗi lệnh, biểu thị **chưa biết kết quả**, không có nghĩa là chưa cho ăn. ACK đúng ID đến muộn vẫn được nhận khi lệnh còn chờ và có `late:true`; sau khi đã kết thúc hoặc mở khóa thủ công, ACK đó chỉ được ghi nhận là bị bỏ qua.
 
 ## 3. Lưu cấu hình/lịch qua lần khởi động Node-RED
 
@@ -121,11 +129,23 @@ Mặc định context Node-RED nằm trong RAM. Để giữ cấu hình, lịch,
 
 ```js
 contextStorage: {
-    default: { module: "localfilesystem" }
+    default: { module: "localfilesystem", config: { flushInterval: 1 } }
 },
 ```
 
-Không tạo thêm thuộc tính `contextStorage` nếu đã có; sửa cấu hình hiện có. Store này có cache, thường ghi ra đĩa mỗi 30 giây; mất điện đột ngột có thể mất các thay đổi chưa flush. Cấu hình ESP32 vẫn lưu riêng trong NVS. Khi không dùng persistent context, sau khi restart Node-RED cần áp dụng lại cấu hình và lịch. Mỗi lần ESP32 reset, firmware chờ đủ cooldown từ lúc khởi động để tránh reset làm mất bảo vệ ngay lập tức.
+Không tạo thêm thuộc tính `contextStorage` nếu đã có; sửa cấu hình hiện có. Store có cache; ví dụ trên đặt chu kỳ ghi 1 giây thay cho mặc định 30 giây. Dừng bình thường bằng Ctrl+C rồi đợi tiến trình thoát trước khi chạy lại. Mất điện hoặc kill tiến trình trước khi ghi xong vẫn có thể mất trạng thái chưa flush; không bảo đảm chống phát lại qua mọi trường hợp mất điện. Sau sự cố đó, xác minh thiết bị trước khi bật lại lịch. Không đặt `cache:false`: Controller dùng API context đồng bộ.
+
+Qua restart/deploy, giữ `feederConfig`, `scheduleSeen`, `pendingFeed` và `lastFeedSuccess`, nhưng xóa lựa chọn thủ công và telemetry cũ để buộc nhận dữ liệu mới. Lệnh chưa có ACK tiếp tục giữ khóa; không tự gửi lại. Cấu hình ESP32 vẫn lưu riêng trong NVS. Khi không dùng persistent context, sau restart phải áp dụng lại cấu hình/lịch. Mỗi lần ESP32 reset, firmware chờ đủ cooldown từ lúc khởi động.
+
+**Máy mới hoặc môi trường chạy riêng:** có thể dùng sẵn `settings.example.js`. Từ thư mục `node-red`, dừng Node-RED cũ rồi chạy:
+
+```powershell
+New-Item -ItemType Directory -Force .runtime\logs | Out-Null
+$env:PETFEEDER_LOG_DIR = Join-Path $PWD '.runtime\logs'
+node-red.cmd --userDir "$PWD\.runtime" --settings "$PWD\settings.example.js"
+```
+
+Cách này tự nạp `flows.json` trong repo và lưu context ở `.runtime`, không cần import lần đầu. Đây là user directory mới nên không tự lấy lịch/cooldown từ `%USERPROFILE%\.node-red`; nếu muốn giữ môi trường cũ, sửa `settings.js` hiện có theo đoạn cấu hình trên và giữ nguyên user directory cùng ID flow/node. Chỉ chạy một môi trường điều khiển trên các topic chung.
 
 Tham khảo: [Node-RED context](https://nodered.org/docs/user-guide/context), [localfilesystem và chu kỳ ghi](https://nodered.org/docs/api/context/store/localfilesystem).
 
@@ -156,15 +176,18 @@ New-Item -ItemType Directory -Force $env:PETFEEDER_LOG_DIR | Out-Null
 node-red
 ```
 
-Hai file JSONL là `feeding-history.jsonl` (phản hồi FEED, gồm STARTED/kết quả cuối) và `events.jsonl` (lệnh, cấu hình, lịch và trạng thái). `PETFEEDER_LOW_THRESHOLD` chỉ đổi ngưỡng cảnh báo phía Node-RED; LED firmware vẫn dùng 25%.
+Hai file JSONL là `feeding-history.jsonl` (ACK FEED đã đối chiếu đúng lệnh, gồm STARTED/kết quả cuối, nguồn MANUAL/SCHEDULER/BUTTON) và `events.jsonl` (lệnh, cấu hình, lịch, ACK bị bỏ qua và trạng thái). Cả hai dùng append; giữ nguyên `PETFEEDER_LOG_DIR` qua restart để tiếp tục đúng file. `PETFEEDER_LOW_THRESHOLD` chỉ đổi ngưỡng cảnh báo phía Node-RED; LED firmware vẫn dùng 25%.
 
 ## 6. Kiểm thử và chỉnh mã
 
 ```powershell
 node tests/controller.test.js
 node tests/firmware-logic.test.js
+node tests/persistence.test.js
 ```
 
-Test thứ hai cần `g++` trong PATH, biên dịch phần xử lý ăn lấy trực tiếp từ sketch với phần cứng giả lập. Đây **không phải** build firmware bằng ESP32 core. Chưa chạy mô phỏng Wokwi/ESP32 và MQTT thực tế trong lần chỉnh sửa này; kiểm tra theo `TEST_CHECKLIST.md`.
+Test thứ hai cần `g++` trong PATH, biên dịch phần xử lý ăn lấy trực tiếp từ sketch với phần cứng giả lập. Đây **không phải** build firmware bằng ESP32 core. Test persistence cần Node-RED đã cài; tự tìm bản cài thông thường trên Windows, `/usr/local` hoặc `/usr` trên Linux. Nếu không tìm được, đặt `NODE_RED_HOME` trỏ tới thư mục package `node-red` rồi chạy lại. Test này khởi động hai tiến trình Node-RED với context/file log riêng trong thư mục tạm, không có node MQTT, không phát lệnh ra thiết bị.
+
+Các test và script build tự xác định đường dẫn theo vị trí file, không phụ thuộc thư mục chạy. Từ thư mục gốc repo cũng có thể chạy `node node-red/tests/controller.test.js`, `node node-red/tests/firmware-logic.test.js` và `node node-red/tests/persistence.test.js`. Mã JS và dữ liệu firmware được chuẩn hóa CRLF/LF khi đọc. Các test trên không thay thế kiểm thử Wokwi/MQTT thực tế trong `TEST_CHECKLIST.md`.
 
 Nguồn controller ở `src/controller.js`; sửa file này rồi chạy `node scripts/build-flow.js` để cập nhật Function trong `flows.json`. Sau đó import lại flow hoặc thay Function tương ứng trong Node-RED. `config.example.json` là tài liệu tham khảo, không được flow tự đọc. Cách dùng Inject: [Core nodes](https://nodered.org/docs/user-guide/nodes). Firmware dùng [ArduinoJson 7](https://arduinojson.org/v7/tutorial/deserialization/).

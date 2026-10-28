@@ -1,9 +1,19 @@
 // Compile and run the ACTUAL requestFeed/handleFeeding bodies with hardware stubs.
 // This verifies control logic on the host; it is not an ESP32 firmware build.
-const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),assert=require('node:assert/strict');
-const source=fs.readFileSync('pet-feader-iot/wokwi/sketch.ino','utf8');
-const bodies=source.slice(source.indexOf('unsigned long getPortionOpenTime('),source.indexOf('void mqttCallback('));
-const harness=String.raw`
+const fs = require("node:fs"),
+  os = require("node:os"),
+  path = require("node:path"),
+  cp = require("node:child_process"),
+  assert = require("node:assert/strict");
+const source = fs
+  .readFileSync(path.resolve(__dirname, "../../wokwi/sketch.ino"), "utf8")
+  .replace(/\r\n?/g, "\n");
+const bodies = source.slice(
+  source.indexOf("unsigned long getPortionOpenTime("),
+  source.indexOf("void mqttCallback("),
+);
+const harness =
+  String.raw`
 #include <string>
 #include <vector>
 #include <cassert>
@@ -28,7 +38,9 @@ struct Servo {int angle=0;int opens=0;void write(int a){angle=a;if(a==90)opens++
 std::vector<String> results;
 void printLcdLine(int,const String&){}
 void publishFeedState(String,String,String result,String = ""){results.push_back(result);}
-`+bodies+String.raw`
+` +
+  bodies +
+  String.raw`
 int main(){
  requestFeed("S","MANUAL","a"); assert(feeding); assert(feedServo.opens==1);
  requestFeed("L","MANUAL","b"); assert(results.back()=="REJECTED_BUSY"); assert(feedServo.opens==1);
@@ -52,12 +64,19 @@ int main(){
  std::cout << "PASS: firmware busy lock, duplicate commands, servo timing, cooldown, empty/unknown/stale sensor, explicit portion and ID.\n";
 }
 `;
-const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petfeeder-test-'));
-const cpp=path.join(dir,'test.cpp'),exe=path.join(dir,'test.exe');
-fs.writeFileSync(cpp,harness);
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "petfeeder-test-"));
+const cpp = path.join(dir, "test.cpp"),
+  exe = path.join(dir, process.platform === "win32" ? "test.exe" : "test");
+fs.writeFileSync(cpp, harness);
 try {
- const build=cp.spawnSync('g++',['-std=c++17',cpp,'-o',exe],{encoding:'utf8'});
- assert.equal(build.status,0,build.error?.message || build.stderr);
- const run=cp.spawnSync(exe,[],{encoding:'utf8'});
- assert.equal(run.status,0,run.stderr); process.stdout.write(run.stdout);
-} finally {for(const f of [cpp,exe]) if(fs.existsSync(f)) fs.unlinkSync(f);fs.rmdirSync(dir);}
+  const build = cp.spawnSync("g++", ["-std=c++17", cpp, "-o", exe], {
+    encoding: "utf8",
+  });
+  assert.equal(build.status, 0, build.error?.message || build.stderr);
+  const run = cp.spawnSync(exe, [], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  process.stdout.write(run.stdout);
+} finally {
+  for (const f of [cpp, exe]) if (fs.existsSync(f)) fs.unlinkSync(f);
+  fs.rmdirSync(dir);
+}
