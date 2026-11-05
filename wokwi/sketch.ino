@@ -1,3 +1,5 @@
+#include <ArduinoJson.h>
+#include <Preferences.h>
 #include <WiFi.h> // Thư viện Wi-Fi có sẵn trong ESP32 core.
 #include <PubSubClient.h> // Thư viện MQTT dùng để ESP32 publish và subscribe qua MQTT Broker.
 #include <ESP32Servo.h> // Thư viện điều khiển servo SG90 bằng ESP32.
@@ -15,7 +17,7 @@ const char* MQTT_SERVER = "broker.hivemq.com"; // Public MQTT Broker dùng để
 const int MQTT_PORT = 1883; // Cổng MQTT TCP không mã hóa thường dùng cho bài demo.
 
 const char* TOPIC_STOCK = "iot/n05/petfeeder/telemetry/stock"; // Topic uplink gửi khoảng cách và mức thức ăn ước lượng.
-const char* TOPIC_FEED_COMMAND = "iot/n05/petfeeder/cmd/feed"; // Topic downlink nhận lệnh S, M hoặc L từ Node-RED.
+const char* TOPIC_FEED_COMMAND = "iot/n05/petfeeder/cmd/feed"; // Topic downlink nhận JSON commandId, portion, source.
 const char* TOPIC_STATE = "iot/n05/petfeeder/state"; // Topic gửi kết quả cho ăn để Node-RED tạo Feeding History.
 const char* TOPIC_ALERT = "iot/n05/petfeeder/alert"; // Topic gửi trạng thái NORMAL hoặc LOW_STOCK.
 
@@ -28,7 +30,7 @@ const int SERVO_OPEN_ANGLE = 90; // Góc servo khi cửa xả mở.
 const unsigned long PORTION_S_MS = 500; // Khẩu phần S giữ cửa xả mở 0.5 giây.
 const unsigned long PORTION_M_MS = 1000; // Khẩu phần M giữ cửa xả mở 1.0 giây.
 const unsigned long PORTION_L_MS = 1500; // Khẩu phần L giữ cửa xả mở 1.5 giây.
-const unsigned long FEED_COOLDOWN_MS = 10000; // Demo chống cho ăn liên tiếp trong 10 giây; sản phẩm thật nên cấu hình lâu hơn.
+unsigned long feedCooldownMs = 10000; // Mặc định 10 giây; Node-RED cho phép cấu hình 1–86400 giây.
 
 const unsigned long SENSOR_INTERVAL_MS = 2000; // Đọc HC-SR04 và gửi telemetry mỗi 2 giây.
 const unsigned long MQTT_RECONNECT_INTERVAL_MS = 5000; // Nếu mất MQTT thì thử kết nối lại sau mỗi 5 giây.
@@ -90,80 +92,120 @@ void connectWiFi() { // Hàm kết nối ESP32 với Wi-Fi của Wokwi.
   Serial.println(WiFi.localIP()); // In địa chỉ IP mà Wokwi cấp cho ESP32.
 } // Kết thúc hàm connectWiFi.
 
-void publishFeedState(String source, String portion, String result) { // Hàm publish sự kiện cho ăn để Node-RED có thể lưu Feeding History.
-  if (!mqttClient.connected()) return; // Nếu MQTT đang mất kết nối thì bỏ qua publish để chương trình vẫn hoạt động cục bộ.
-  String payload = "{\"event\":\"FEED\",\"source\":\"" + source + "\",\"portion\":\"" + portion + "\",\"result\":\"" + result + "\"}"; // Tạo JSON đơn giản mô tả nguồn lệnh, khẩu phần và kết quả.
-  mqttClient.publish(TOPIC_STATE, payload.c_str()); // Gửi JSON lên topic state để Node-RED hiển thị hoặc lưu lịch sử.
-  Serial.print("[MQTT] STATE: "); // In nhãn bản tin state ra Serial Monitor.
-  Serial.println(payload); // In toàn bộ JSON state để dễ kiểm tra khi demo.
-} // Kết thúc hàm publishFeedState.
+// V3: JSON command IDs, configurable cooldown, non-blocking servo.
+const char* TOPIC_CONFIG = "iot/n05/petfeeder/cmd/config";
+Preferences preferences;
+bool feeding = false;
+bool servoClosing = false;
+unsigned long feedStageAt = 0;
+unsigned long activeOpenMs = 0;
+unsigned long lastValidSensorTime = 0;
+String activePortion, activeSource, activeCommandId;
+String recentCommandIds[32];
+unsigned int recentIndex = 0;
 
-unsigned long getPortionOpenTime(String portion) { // Hàm đổi tên khẩu phần S/M/L thành thời gian mở servo.
-  if (portion == "S") return PORTION_S_MS; // Khẩu phần S dùng thời gian mở cửa ngắn nhất.
-  if (portion == "M") return PORTION_M_MS; // Khẩu phần M dùng thời gian mở cửa trung bình.
-  if (portion == "L") return PORTION_L_MS; // Khẩu phần L dùng thời gian mở cửa dài nhất.
-  return 0; // Trả về 0 nếu payload không phải S, M hoặc L.
-} // Kết thúc hàm getPortionOpenTime.
+void publishFeedState(String source, String portion, String result, String commandId = "") {
+  JsonDocument doc;
+  doc["event"] = "FEED";
+  doc["source"] = source;
+  doc["portion"] = portion;
+  doc["result"] = result;
+  doc["commandId"] = commandId;
+  String payload;
+  serializeJson(doc, payload);
+  Serial.println("[FEED] " + payload);
+  if (mqttClient.connected()) mqttClient.publish(TOPIC_STATE, payload.c_str());
+}
 
-void requestFeed(String portion, String source) { // Hàm xử lý chung cho cả lệnh MQTT và nút nhấn vật lý.
-  portion.trim(); // Xóa khoảng trắng thừa ở đầu và cuối payload nếu có.
-  portion.toUpperCase(); // Chuyển payload thành chữ hoa để s, m, l vẫn được chấp nhận như S, M, L.
-  unsigned long openTime = getPortionOpenTime(portion); // Lấy thời gian mở servo tương ứng với khẩu phần được yêu cầu.
-  if (openTime == 0) { // Kiểm tra trường hợp khẩu phần không hợp lệ.
-    Serial.println("[FEED] Rejected: INVALID_PORTION"); // Báo lỗi payload không phải S, M hoặc L trên Serial Monitor.
-    publishFeedState(source, portion, "REJECTED_INVALID_PORTION"); // Publish kết quả từ chối để Dashboard có thể hiển thị.
-    return; // Dừng hàm vì không có khẩu phần hợp lệ để thực hiện.
-  } // Kết thúc kiểm tra khẩu phần không hợp lệ.
-  if (currentFoodLevelPercent == 0) {
-    Serial.println("[FEED] Rejected: EMPTY");
+unsigned long getPortionOpenTime(String portion) {
+  if (portion == "S") return PORTION_S_MS;
+  if (portion == "M") return PORTION_M_MS;
+  if (portion == "L") return PORTION_L_MS;
+  return 0;
+}
 
-    printLcdLine(0, "Feed rejected");
-    printLcdLine(1, "Hopper EMPTY");
-
-    publishFeedState(source, portion, "REJECTED_EMPTY");
-
+void requestFeed(String portion, String source, String commandId) {
+  // Never accept legacy raw S/M/L commands: all feeding must carry an ID.
+  if (commandId.length() == 0 || commandId.length() > 64) {
+    publishFeedState(source, "", "REJECTED_INVALID_COMMAND");
     return;
   }
-  unsigned long now = millis(); // Lấy thời gian hoạt động hiện tại của ESP32.
-  if (hasFedOnce && now - lastFeedTime < FEED_COOLDOWN_MS) { // Kiểm tra lệnh mới có đến quá sớm sau lần cho ăn trước hay không.
-    unsigned long remainingSeconds = (FEED_COOLDOWN_MS - (now - lastFeedTime) + 999) / 1000; // Tính số giây còn lại trước khi có thể cho ăn tiếp.
-    Serial.print("[FEED] Rejected: TOO_SOON, wait "); // In lý do lệnh bị từ chối do anti-overfeeding.
-    Serial.print(remainingSeconds); // In số giây cần chờ thêm.
-    Serial.println(" s"); // Hoàn thành dòng log anti-overfeeding.
-    printLcdLine(0, "Feed rejected"); // Hiển thị thông báo lệnh feed bị từ chối trên LCD.
-    printLcdLine(1, "Wait " + String(remainingSeconds) + " sec"); // Hiển thị thời gian còn phải chờ trên LCD.
-    publishFeedState(source, portion, "REJECTED_TOO_SOON"); // Publish trạng thái từ chối để Node-RED lưu vào history.
-    return; // Dừng hàm và không cho servo hoạt động.
-  } // Kết thúc kiểm tra anti-overfeeding.
-  Serial.print("[FEED] Start portion "); // In thông báo bắt đầu một lần cho ăn hợp lệ.
-  Serial.print(portion); // In tên khẩu phần S, M hoặc L.
-  Serial.print(" from "); // In phần nối mô tả nguồn phát lệnh.
-  Serial.println(source); // In nguồn lệnh MQTT hoặc BUTTON.
-  printLcdLine(0, "Feeding " + portion); // Hiển thị khẩu phần đang được cấp trên LCD.
-  printLcdLine(1, "Source: " + source); // Hiển thị nguồn lệnh cho ăn trên LCD.
-  feedServo.write(SERVO_OPEN_ANGLE); // Quay servo đến góc mở để thức ăn chảy xuống.
-  delay(openTime); // Giữ cửa xả mở theo thời gian của khẩu phần S, M hoặc L.
-  feedServo.write(SERVO_CLOSED_ANGLE); // Đưa servo về góc đóng sau khi đủ thời gian khẩu phần.
-  delay(300); // Chờ ngắn để servo có thời gian trở lại vị trí đóng ổn định.
-  lastFeedTime = millis(); // Ghi lại thời điểm hoàn thành lần cho ăn để áp dụng cooldown cho lệnh tiếp theo.
-  hasFedOnce = true; // Đánh dấu hệ thống đã có ít nhất một lần cho ăn thành công.
-  Serial.println("[FEED] SUCCESS"); // In kết quả cho ăn thành công lên Serial Monitor.
-  printLcdLine(0, "Feed success"); // Hiển thị kết quả thành công trên dòng đầu LCD.
-  printLcdLine(1, "Portion: " + portion); // Hiển thị khẩu phần vừa cấp trên dòng thứ hai LCD.
-  publishFeedState(source, portion, "SUCCESS"); // Publish kết quả thành công để Node-RED tạo Feeding History.
-} // Kết thúc hàm requestFeed.
+  // Duplicates do not produce a terminal ACK that might clear a still-active request.
+  for (unsigned int i = 0; i < 32; ++i) {
+    if (recentCommandIds[i] == commandId) return;
+  }
+  recentCommandIds[recentIndex++ % 32] = commandId;
+  const unsigned long openTime = getPortionOpenTime(portion);
+  String rejection;
+  const unsigned long now = millis();
+  if (openTime == 0) rejection = "REJECTED_INVALID_PORTION";
+  else if (feeding) rejection = "REJECTED_BUSY";
+  else if (currentFoodLevelPercent < 0 || now - lastValidSensorTime > 6000) rejection = "REJECTED_SENSOR";
+  else if (currentFoodLevelPercent == 0) rejection = "REJECTED_EMPTY";
+  else if (hasFedOnce && now - lastFeedTime < feedCooldownMs) rejection = "REJECTED_TOO_SOON";
+  if (rejection.length()) {
+    printLcdLine(0, "Feed rejected");
+    printLcdLine(1, rejection.substring(9));
+    publishFeedState(source, portion, rejection, commandId);
+    return;
+  }
+  feeding = true; // Set lock BEFORE opening servo or returning to MQTT loop.
+  servoClosing = false;
+  activePortion = portion; activeSource = source; activeCommandId = commandId;
+  activeOpenMs = openTime; feedStageAt = now;
+  feedServo.write(SERVO_OPEN_ANGLE);
+  printLcdLine(0, "Feeding " + portion);
+  publishFeedState(source, portion, "STARTED", commandId);
+}
 
-void mqttCallback(char* topic, byte* payload, unsigned int length) { // Hàm được gọi tự động khi ESP32 nhận bản tin từ topic đã subscribe.
-  String message = ""; // Tạo chuỗi rỗng để ghép các byte payload MQTT thành văn bản.
-  for (unsigned int i = 0; i < length; i++) message += (char)payload[i]; // Chuyển từng byte MQTT thành ký tự và nối vào chuỗi message.
-  Serial.print("[MQTT] Received on "); // In nhãn báo ESP32 vừa nhận một bản tin MQTT.
-  Serial.print(topic); // In topic vừa nhận để dễ debug.
-  Serial.print(": "); // In dấu phân cách giữa topic và payload.
-  Serial.println(message); // In payload MQTT nhận được.
-  if (String(topic) == TOPIC_FEED_COMMAND) requestFeed(message, "MQTT"); // Nếu đúng topic cmd/feed thì dùng payload S/M/L để yêu cầu cho ăn.
-} // Kết thúc hàm mqttCallback.
+void handleFeeding() {
+  if (!feeding) return;
+  const unsigned long now = millis();
+  if (!servoClosing && now - feedStageAt >= activeOpenMs) {
+    feedServo.write(SERVO_CLOSED_ANGLE);
+    servoClosing = true;
+    feedStageAt = now;
+  } else if (servoClosing && now - feedStageAt >= 300) {
+    feeding = false;
+    hasFedOnce = true;
+    lastFeedTime = now; // Cooldown begins after the feeding finishes.
+    printLcdLine(0, "Feed success");
+    printLcdLine(1, "Portion: " + activePortion);
+    publishFeedState(activeSource, activePortion, "SUCCESS", activeCommandId);
+  }
+}
+
+void mqttCallback(char* topic, byte* payload, unsigned int length) {
+  if (String(topic) == TOPIC_CONFIG) {
+    // Payload: integer seconds, 1..86400. Reject partial parses and whitespace.
+    if (length == 0 || length > 5) return;
+    unsigned long seconds = 0;
+    for (unsigned int i = 0; i < length; ++i) {
+      if (payload[i] < '0' || payload[i] > '9') return;
+      seconds = seconds * 10 + payload[i] - '0';
+    }
+    if (seconds < 1 || seconds > 86400) return;
+    if (seconds * 1000UL != feedCooldownMs) {
+      feedCooldownMs = seconds * 1000UL;
+      preferences.putULong("cooldown", feedCooldownMs);
+    }
+    // Confirmation is in subsequent telemetry; configuration never triggers feeding.
+    return;
+  }
+  if (String(topic) != TOPIC_FEED_COMMAND || length > 384) return;
+  JsonDocument doc;
+  if (deserializeJson(doc, payload, length) || !doc["commandId"].is<String>() ||
+      !doc["portion"].is<String>() || !doc["source"].is<String>()) {
+    publishFeedState("MQTT", "", "REJECTED_INVALID_COMMAND");
+    return;
+  }
+  String source = doc["source"].as<String>();
+  if (source != "MANUAL" && source != "SCHEDULER" && source != "BUTTON") return;
+  requestFeed(doc["portion"].as<String>(), source, doc["commandId"].as<String>());
+}
 
 void reconnectMqttIfNeeded() { // Hàm thử kết nối MQTT theo chu kỳ nhưng không chặn toàn bộ chương trình.
+  if (feeding) return; // Do not start a blocking reconnect while the gate is open.
   if (mqttClient.connected()) return; // Nếu MQTT đang kết nối bình thường thì không cần làm gì thêm.
   unsigned long now = millis(); // Lấy thời gian hiện tại để kiểm tra chu kỳ reconnect.
   if (now - lastMqttReconnectTime < MQTT_RECONNECT_INTERVAL_MS) return; // Nếu chưa đủ 5 giây từ lần thử trước thì tạm thời bỏ qua.
@@ -173,7 +215,8 @@ void reconnectMqttIfNeeded() { // Hàm thử kết nối MQTT theo chu kỳ như
   Serial.println(clientId); // In client ID đang được dùng.
   if (mqttClient.connect(clientId.c_str())) { // Thử kết nối đến MQTT Broker bằng client ID vừa tạo.
     Serial.println("[MQTT] Connected"); // Báo kết nối MQTT thành công.
-    mqttClient.subscribe(TOPIC_FEED_COMMAND); // Subscribe topic cmd/feed để nhận lệnh S, M hoặc L từ Node-RED.
+    mqttClient.subscribe(TOPIC_CONFIG);
+    mqttClient.subscribe(TOPIC_FEED_COMMAND); // Subscribe topic cmd/feed để nhận JSON từ Node-RED.
     Serial.print("[MQTT] Subscribed: "); // In nhãn topic vừa được subscribe.
     Serial.println(TOPIC_FEED_COMMAND); // In tên topic downlink để kiểm tra cấu hình Node-RED.
   } else { // Xử lý khi lần kết nối MQTT hiện tại thất bại.
@@ -195,10 +238,15 @@ void publishStockTelemetry(float distanceCm, int foodLevelPercent) { // Hàm g�
     statusText = "NORMAL";
   }
   String payload = "{\"distanceCm\":" + String(distanceCm, 1) + ",\"foodLevelPercent\":" + String(foodLevelPercent) + ",\"status\":\"" + statusText + "\"}"; // Tạo JSON telemetry gồm khoảng cách, mức ước lượng và trạng thái.
+  payload.remove(payload.length() - 1);
+  payload += ",\"cooldownSeconds\":" + String(feedCooldownMs / 1000UL);
+  payload += ",\"busy\":" + String(feeding ? "true" : "false");
+  payload += ",\"sensorValid\":true}";
   if (mqttClient.connected()) mqttClient.publish(TOPIC_STOCK, payload.c_str()); // Chỉ publish telemetry khi MQTT đang kết nối.
   Serial.print("[STOCK] "); // In nhãn telemetry cảm biến ra Serial Monitor.
   Serial.println(payload); // In JSON telemetry để đối chiếu với dữ liệu Node-RED nhận được.
   digitalWrite(LED_PIN, lowStock ? HIGH : LOW); // Bật LED khi LOW_STOCK và tắt LED khi mức thức ăn bình thường.
+  if (feeding) return;
   printLcdLine(0, "Food: " + String(foodLevelPercent) + "%"); // Hiển thị Estimated Food Level trên dòng đầu LCD.
   if (foodLevelPercent == 0) {
     printLcdLine(1, "Status: EMPTY");
@@ -224,6 +272,7 @@ void handleSensor() { // Hàm đọc HC-SR04 định kỳ và cập nhật telem
   lastSensorTime = now; // Cập nhật thời điểm đo cảm biến gần nhất.
   float distanceCm = readDistanceCm(); // Đọc khoảng cách hiện tại từ HC-SR04.
   if (distanceCm < 0) { // Kiểm tra trường hợp cảm biến không nhận được echo hợp lệ.
+    currentFoodLevelPercent = -1;
     Serial.println("[SENSOR] HC-SR04 timeout"); // Báo lỗi timeout cảm biến trên Serial Monitor.
     printLcdLine(0, "Sensor error"); // Hiển thị lỗi cảm biến trên LCD.
     printLcdLine(1, "Check HC-SR04"); // Nhắc kiểm tra kết nối HC-SR04.
@@ -231,6 +280,7 @@ void handleSensor() { // Hàm đọc HC-SR04 định kỳ và cập nhật telem
   } // Kết thúc kiểm tra timeout cảm biến.
   int foodLevelPercent = calculateFoodLevelPercent(distanceCm); // Chuyển khoảng cách hiện tại sang Estimated Food Level phần trăm.
   currentFoodLevelPercent = foodLevelPercent;
+  lastValidSensorTime = millis();
   publishStockTelemetry(distanceCm, foodLevelPercent); // Gửi telemetry MQTT và cập nhật giao diện cục bộ.
 } // Kết thúc hàm handleSensor.
 
@@ -239,14 +289,20 @@ void handleButton() { // Hàm phát hiện nút xanh được nhấn để thự
   unsigned long now = millis(); // Lấy thời gian hiện tại để phục vụ debounce.
   if (previousButtonState == HIGH && currentButtonState == LOW && now - lastButtonPressTime >= BUTTON_DEBOUNCE_MS) { // Chỉ nhận một lần khi nút chuyển từ thả sang nhấn và đã qua thời gian debounce.
     lastButtonPressTime = now; // Ghi lại thời điểm nút vừa được nhận hợp lệ.
-    requestFeed("M", "BUTTON"); // Nút vật lý mặc định cấp khẩu phần M và vẫn phải đi qua anti-overfeeding.
+    // Physical button consumes one explicit Node-RED selection; no default M.
+    if (mqttClient.connected()) mqttClient.publish(TOPIC_STATE, "{\"event\":\"MANUAL_REQUEST\"}"); // Yêu cầu Node-RED dùng khẩu phần vừa chọn, qua cùng guard.
   } // Kết thúc xử lý sự kiện nhấn nút.
   previousButtonState = currentButtonState; // Lưu trạng thái nút cho vòng lặp tiếp theo.
 } // Kết thúc hàm handleButton.
 
 void setup() { // Hàm setup chạy đúng một lần khi ESP32 khởi động hoặc reset.
+  preferences.begin("petfeeder", false);
+  feedCooldownMs = preferences.getULong("cooldown", 10000);
+  if (feedCooldownMs < 1000 || feedCooldownMs > 86400000UL) feedCooldownMs = 10000;
+  hasFedOnce = true; // Wait a full cooldown after reset.
+  lastFeedTime = millis();
   Serial.begin(115200); // Mở Serial Monitor ở tốc độ 115200 baud để theo dõi log.
-  Serial.println("=== N05 PET FEEDER V2 LITE ==="); // In tên phiên bản firmware để tránh nhầm với V1 hoặc V2 cũ.
+  Serial.println("=== N05 PET FEEDER V3 CONFIGURABLE ==="); // In tên phiên bản firmware để tránh nhầm với V1 hoặc V2 cũ.
   pinMode(TRIG_PIN, OUTPUT); // Cấu hình chân TRIG HC-SR04 là ngõ ra.
   pinMode(ECHO_PIN, INPUT); // Cấu hình chân ECHO HC-SR04 là ngõ vào.
   pinMode(LED_PIN, OUTPUT); // Cấu hình LED cảnh báo là ngõ ra.
@@ -256,10 +312,12 @@ void setup() { // Hàm setup chạy đúng một lần khi ESP32 khởi động 
   feedServo.write(SERVO_CLOSED_ANGLE); // Đưa servo về vị trí đóng ngay khi khởi động.
   lcd.init(); // Khởi tạo LCD1602 I2C.
   lcd.backlight(); // Bật đèn nền LCD.
-  printLcdLine(0, "Pet Feeder V2L"); // Hiển thị tên phiên bản trên LCD lúc khởi động.
+  printLcdLine(0, "Pet Feeder V3"); // Hiển thị tên phiên bản trên LCD lúc khởi động.
   printLcdLine(1, "Starting..."); // Hiển thị trạng thái khởi động.
   connectWiFi(); // Kết nối ESP32 với mạng Wi-Fi Wokwi-GUEST.
   mqttClient.setServer(MQTT_SERVER, MQTT_PORT); // Khai báo địa chỉ và cổng MQTT Broker cho PubSubClient.
+  mqttClient.setBufferSize(768);
+  mqttClient.setSocketTimeout(1);
   mqttClient.setCallback(mqttCallback); // Đăng ký hàm callback để xử lý lệnh MQTT nhận được.
   lastMqttReconnectTime = millis() - MQTT_RECONNECT_INTERVAL_MS; // Cho phép hệ thống thử kết nối MQTT ngay trong vòng loop đầu tiên.
   printLcdLine(0, "WiFi connected"); // Báo Wi-Fi đã sẵn sàng trên LCD.
@@ -267,6 +325,7 @@ void setup() { // Hàm setup chạy đúng một lần khi ESP32 khởi động 
 } // Kết thúc hàm setup.
 
 void loop() { // Hàm loop chạy liên tục trong suốt thời gian ESP32 hoạt động.
+  handleFeeding();
   reconnectMqttIfNeeded(); // Duy trì kết nối MQTT và tự thử reconnect khi cần.
   mqttClient.loop(); // Cho PubSubClient xử lý bản tin đến và duy trì phiên MQTT.
   handleSensor(); // Đọc mức thức ăn, publish telemetry và xử lý LOW_STOCK theo chu kỳ.
