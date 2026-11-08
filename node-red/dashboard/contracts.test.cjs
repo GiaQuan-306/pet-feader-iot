@@ -1,0 +1,14 @@
+﻿const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),cp=require('node:child_process');
+const root=path.resolve('node-red'),flow=JSON.parse(fs.readFileSync(path.join(root,'flows.json'))),byId=new Map(flow.map(n=>[n.id,n]));
+const before=JSON.parse(cp.execFileSync('git',['show','main:node-red/flows.json'],{encoding:'utf8'}));
+for(const old of before){const n=byId.get(old.id);assert(n,'original node removed');for(const [k,v] of Object.entries(old)){if(k==='wires')v.forEach((w,i)=>w.forEach(id=>assert(n.wires[i].includes(id),'old wire removed')));else assert.deepEqual(n[k],v,old.id+' changed '+k)}}
+function store(){const m=new Map();return {get:k=>m.get(k),set:(k,v)=>m.set(k,v)}}
+const context=store(),flowContext=store();
+function gateway(topic,payload,client='one'){return new Function('msg','context','flow',fs.readFileSync(path.join(root,'dashboard/gateway.js'),'utf8'))({topic,payload,_client:{socketId:client}},context,flowContext)}
+assert.equal(gateway('manual',''),null);assert.equal(gateway('unlock',''),null);assert.equal(gateway('state',{}),null);assert.equal(gateway('cooldown','10'),null);assert.equal(gateway('cooldown',0),null);assert.equal(gateway('schedule/1',[{time:'25:00',portion:'S'}]),null);assert.equal(gateway('schedule/8',[]),null);assert.equal(gateway('schedule/1',[{time:'07:00',portion:'S'},{time:'07:00',portion:'M'}]),null);
+assert.deepEqual(gateway('select','S'),{topic:'select',payload:'S'});assert.equal(gateway('manual','','two'),null);assert.deepEqual(gateway('manual',''),{topic:'manual',payload:''});assert.equal(gateway('manual',''),null);assert.deepEqual(gateway('schedule/1',[{time:'07:00',portion:'M'}]),{topic:'schedule/1',payload:[{time:'07:00',portion:'M'}]});assert.deepEqual(gateway('cooldown',20),{topic:'cooldown',payload:20});
+const sc=store(),sf=store(),snapshot=new Function('msg','context','flow',fs.readFileSync(path.join(root,'dashboard/snapshot.js'),'utf8'));
+sf.set('feederConfig',{cooldownSeconds:10,weeklySchedule:{}});sf.set('lastStock',{at:Date.now(),level:50,sensorValid:true,busy:false,cooldownSeconds:10});
+assert.equal(snapshot({payload:{}},sc,sf).payload.state,'Ready');sf.set('lastStock',{at:Date.now()-11000,level:50,sensorValid:true,busy:false,cooldownSeconds:10});assert.equal(snapshot({payload:{}},sc,sf).payload.online,false);
+const ack={event:'FEED',commandId:'x',portion:'S',source:'MANUAL',result:'STARTED'};snapshot({payload:ack},sc,sf);assert.equal(snapshot({payload:{...ack,result:'SUCCESS'}},sc,sf).payload.history.length,1);assert.equal(snapshot({payload:{}},sc,sf).payload.lastFeed.result,'SUCCESS');
+console.log('PASS: original nodes and wires preserved; UI allowlist, client selection ownership, schedule validation, freshness and ACK history deduplication.');

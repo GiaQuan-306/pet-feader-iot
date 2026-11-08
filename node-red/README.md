@@ -1,5 +1,7 @@
 # Pet Feeder — Node-RED + ESP32 V3
 
+> **SV3 Dashboard update:** FlowFuse Dashboard 2.0 is now implemented. See [Dashboard setup, integration and verification](dashboard/README.md). The original Inject-based middleware instructions below remain available for maintenance. Real device acceptance and team review remain required.
+
 Đã bổ sung cấu hình anti-overfeed bằng **giây**, chọn **S/M/L trước mỗi lần ăn thủ công**, và **lịch riêng cho từng ngày trong tuần** với khẩu phần riêng. Không có giới hạn khẩu phần mỗi giờ vì S/M/L chỉ là đơn vị khẩu phần theo yêu cầu. Chưa xây website hay Dashboard; dùng các nút Inject ngay trong editor Node-RED.
 
 ## 1. Tải và chạy Node-RED trên Windows
