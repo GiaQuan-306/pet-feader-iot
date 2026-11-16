@@ -95,7 +95,8 @@
     "y": 140,
     "wires": [
       [
-        "4958edc6cb6147eb"
+        "4958edc6cb6147eb",
+        "pf_ui_snapshot"
       ],
       [
         "54414551b74c4845"
@@ -181,7 +182,8 @@
     "wires": [
       [
         "f59f049837234d45",
-        "646f6a1df6044ef1"
+        "646f6a1df6044ef1",
+        "pf_ui_snapshot"
       ],
       [
         "54414551b74c4845"
@@ -302,7 +304,8 @@
       ],
       [
         "c18fa092f71c4ce8",
-        "9aa4866e608e45c9"
+        "9aa4866e608e45c9",
+        "pf_ui_snapshot"
       ]
     ]
   },
@@ -1012,5 +1015,186 @@
         "1cadaa7215fb4a50"
       ]
     ]
+  },
+  {
+    "id": "pf_ui_base",
+    "type": "ui-base",
+    "name": "Pet Feeder N05",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "none",
+    "titleBarStyle": "hidden",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 5,
+    "allowInstall": false
+  },
+  {
+    "id": "pf_ui_theme",
+    "type": "ui-theme",
+    "name": "Pet care / sage",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#27674f",
+      "bgPage": "#f6f8f3",
+      "groupBg": "#f6f8f3",
+      "groupOutline": "#f6f8f3"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "8px",
+      "groupGap": "0px",
+      "groupBorderRadius": "0px",
+      "widgetGap": "0px"
+    }
+  },
+  {
+    "id": "pf_ui_page",
+    "type": "ui-page",
+    "name": "Pet Feeder",
+    "ui": "pf_ui_base",
+    "path": "/overview",
+    "icon": "pets",
+    "layout": "grid",
+    "theme": "pf_ui_theme",
+    "order": 1,
+    "visible": true,
+    "disabled": false,
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": 0,
+        "cols": 3
+      },
+      {
+        "name": "Tablet",
+        "px": 576,
+        "cols": 6
+      },
+      {
+        "name": "Desktop",
+        "px": 1024,
+        "cols": 12
+      }
+    ]
+  },
+  {
+    "id": "pf_ui_group",
+    "type": "ui-group",
+    "name": "Pet care dashboard",
+    "page": "pf_ui_page",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "pf-shell",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "pf_ui_template",
+    "type": "ui-template",
+    "z": "9b23ee9d4b484e86",
+    "group": "pf_ui_group",
+    "page": "",
+    "ui": "",
+    "name": "Dashboard / Overview, Schedule, History, Settings",
+    "order": 1,
+    "width": 12,
+    "height": 0,
+    "head": "",
+    "format": "<template>\r\n<main class=\"pf\">\r\n  <header class=\"pf-head\"><div><div class=\"pf-eyebrow\">N05 / CONNECTED PET CARE</div><h1>Good meals. Happy pets.</h1><p>A little peace of mind, one meal at a time.</p></div><span class=\"pf-badge\" :class=\"s.online ? 'good':'muted'\"><span aria-hidden=\"true\">&#9679;</span> {{ s.online ? 'ESP32 Online' : 'ESP32 Offline' }}</span></header>\r\n  <div v-if=\"s.mode==='SIMULATED'\" class=\"pf-alert\" role=\"status\">SIMULATED TEST RUNTIME - no hardware commands or live MQTT connection.</div>\r\n  <nav class=\"pf-nav\" aria-label=\"Dashboard sections\"><button v-for=\"(label,key) in tabs\" :key=\"key\" :aria-current=\"view===key?'page':undefined\" :class=\"{active:view===key}\" @click=\"view=key\">{{label}}</button><span>Asia/Ho_Chi_Minh &middot; UTC+7</span></nav>\r\n  <div v-if=\"!s.at\" class=\"pf-alert\" role=\"status\">Connecting to Node-RED. Waiting for middleware state...</div>\r\n  <div v-else-if=\"stale\" class=\"pf-alert danger\" role=\"alert\">Dashboard connection lost. Controls are disabled until fresh middleware data arrives.</div>\r\n  <div v-else-if=\"!s.online\" class=\"pf-alert\" role=\"status\">No fresh device telemetry. Start your ESP32 / Wokwi device to see live stock and enable feeding. Broker connection alone does not mean the device is online.</div>\r\n  <div v-if=\"feedback\" class=\"pf-alert\" :class=\"feedbackBad?'danger':feedbackPending?'':'success'\" role=\"status\" aria-live=\"polite\">{{ feedback }} <button class=\"pf-dismiss\" aria-label=\"Dismiss notification\" @click=\"dismissed=noticeKey\">&#215;</button></div>\r\n  <section v-if=\"view==='overview'\">\r\n    <div class=\"pf-metrics\"><article class=\"pf-card\"><span class=\"pf-label\">FOOD RESERVOIR</span><div class=\"pf-value\">{{s.online && s.stock?.sensorValid===true ? s.stock.level+'%' : '--'}}</div><div class=\"pf-meter\" role=\"meter\" aria-label=\"Food remaining\" :aria-valuenow=\"s.online?s.stock?.level:undefined\" aria-valuemin=\"0\" aria-valuemax=\"100\"><i :style=\"{width:(s.online?s.stock?.level:0)+'%'}\"></i></div><p>{{ !s.online?'Waiting for telemetry':s.stock?.sensorValid!==true?'Sensor unavailable':s.stock.level===0?'Empty - refill before feeding':s.stock.status==='LOW_STOCK'?'Low stock - refill soon':'Food level from device sensor' }}</p></article>\r\n    <article class=\"pf-card\"><span class=\"pf-label\">SYSTEM STATUS</span><div class=\"pf-value status\" :class=\"s.state==='Ready'?'green':''\">{{stale?'Disconnected':s.state || 'Waiting'}}</div><p>{{s.cooldown ? s.cooldown+' seconds remaining':s.pending?'Do not retry while waiting for the result.':'Protected by the existing controller'}}</p><span class=\"pf-badge\" :class=\"s.synced?'good':'muted'\">{{s.synced?'Cooldown confirmed':'Awaiting config confirmation'}}</span></article>\r\n    <article class=\"pf-card\"><span class=\"pf-label\">NEXT SCHEDULED MEAL</span><div class=\"pf-value\">{{s.nextSchedule ? s.nextSchedule.time : '--:--'}}</div><p>{{s.nextSchedule ? days[s.nextSchedule.day-1]+' / Portion '+s.nextSchedule.portion:'No meals scheduled yet'}}</p><button class=\"pf-link\" @click=\"view='schedule'\">Manage weekly schedule &#8599;</button></article></div>\r\n    <div class=\"pf-overview\"><article class=\"pf-card pf-feed\"><div class=\"pf-eyebrow\">A MEAL, WITH CARE</div><h2>Ready for a little refill?</h2><p>Select a portion before each manual feed. The controller checks device readiness and meal spacing.</p><div class=\"pf-portions\"><button v-for=\"(text,key) in portions\" :key=\"key\" :aria-pressed=\"chosen===key\" :class=\"{chosen:chosen===key}\" :disabled=\"stale || sending || !!s.pending\" @click=\"select(key)\"><strong>{{key}}</strong><span>{{text}}</span></button></div><button class=\"pf-primary\" :disabled=\"!chosen || !s.canFeed || stale || sending\" @click=\"feed\">{{sending?'Waiting for controller...':'Feed now'}} <span aria-hidden=\"true\">&#8594;</span></button><small>S / M / L = servo opening 500 / 1000 / 1500 ms. Not a weight in grams.</small></article>\r\n    <article class=\"pf-card\"><span class=\"pf-label\">LATEST COMPLETED MEAL</span><h2>{{s.lastFeed ? format(s.lastFeed.timestamp) : 'A fresh start'}}</h2><p>{{s.lastFeed ? 'Portion '+s.lastFeed.portion+' / '+source(s.lastFeed.source):'No confirmed meal recorded by this dashboard yet.'}}</p><span v-if=\"s.lastFeed\" class=\"pf-badge good\">&#10003; Device cycle completed</span><div class=\"pf-divider\"></div><h3>Made for safer feeding</h3><p>Sending a command is not a successful meal. Only a matching SUCCESS acknowledgement confirms a completed servo cycle.</p><button class=\"pf-link\" @click=\"view='history'\">View feeding history &#8599;</button></article></div>\r\n  </section>\r\n  <section v-if=\"view==='schedule'\" class=\"pf-card\"><div class=\"pf-section\"><div><span class=\"pf-eyebrow\">A HEALTHY ROUTINE</span><h2>Weekly feeding schedule</h2><p>Times repeat weekly in Vietnam time. Save one day at a time.</p></div><span class=\"pf-badge muted\">{{s.config ? 'Controller configuration':'Waiting for configuration'}}</span></div>\r\n    <div class=\"pf-days\"><button v-for=\"(d,i) in days\" :key=\"d\" :class=\"{active:day===i+1}\" @click=\"changeDay(i+1)\">{{d}}<small>{{(s.config?.weeklySchedule?.[String(i+1)] || []).length}} meals</small></button></div>\r\n    <div class=\"pf-section\"><h3>{{days[day-1]}}</h3><span class=\"pf-badge\" :class=\"draft.length?'good':'muted'\">{{draft.length?'Scheduled':'Off - no meals'}}</span></div>\r\n    <div v-if=\"!draft.length\" class=\"pf-empty\">No meals for this day. Add a meal to build your pet's routine.</div>\r\n    <div class=\"pf-slot\" v-for=\"(slot,i) in draft\" :key=\"i\"><label>Meal {{i+1}}<input type=\"time\" v-model=\"slot.time\" required :disabled=\"sending\"></label><label>Portion<select v-model=\"slot.portion\" :disabled=\"sending\"><option>S</option><option>M</option><option>L</option></select></label><button class=\"pf-delete\" :disabled=\"sending\" @click=\"draft.splice(i,1)\">Remove</button></div>\r\n    <div class=\"pf-actions\"><button class=\"pf-secondary\" :disabled=\"sending || draft.length>=48 || !s.config || stale\" @click=\"draft.push({time:'',portion:'S'})\">+ Add meal</button><button class=\"pf-primary\" :disabled=\"sending || !s.config || stale || !validDraft\" @click=\"saveDay\">Save {{days[day-1]}}</button></div><p class=\"pf-help\">Removing all meals and saving turns this day off. The controller has no separate per-meal enable switch. Conflicting schedules are rejected without changing the saved schedule.</p><p v-if=\"draftDirty\" class=\"pf-help\">You have unsaved changes. Switching days will ask before discarding them.</p>\r\n  </section>\r\n  <section v-if=\"view==='history'\" class=\"pf-card\"><div class=\"pf-section\"><div><span class=\"pf-eyebrow\">EVERY MEAL HAS A STORY</span><h2>Feeding history</h2><p>Latest 100 commands observed by this dashboard; matched controller ACKs only.</p></div><label>Filter<select v-model=\"filter\"><option value=\"all\">All results</option><option value=\"SUCCESS\">Completed</option><option value=\"STARTED\">Started</option><option value=\"rejected\">Rejected</option></select></label></div><div v-if=\"!filtered.length\" class=\"pf-empty\">No matching feeding history yet. Historical JSONL files are not automatically imported.</div><div v-else class=\"pf-table-wrap\"><table><thead><tr><th>Time / UTC+7</th><th>Portion</th><th>Source</th><th>Result</th></tr></thead><tbody><tr v-for=\"h in filtered\" :key=\"h.commandId\"><td>{{format(h.timestamp)}}<small v-if=\"h.late\">Late acknowledgement</small></td><td><b>{{h.portion}}</b></td><td>{{source(h.source)}}</td><td><span class=\"pf-badge\" :class=\"h.result==='SUCCESS'?'good':h.result==='STARTED'?'waiting':'bad'\">{{result(h.result)}}</span></td></tr></tbody></table></div><p class=\"pf-help\">History persists only when Node-RED context storage is configured. ACK timeout means outcome unknown; it is never labelled as a failed or completed meal.</p></section>\r\n  <section v-if=\"view==='settings'\" class=\"pf-card\"><span class=\"pf-eyebrow\">SAFETY FIRST</span><h2>Device preferences</h2><p>The controller validates every change. The device must confirm cooldown before feeding is allowed.</p><form class=\"pf-settings\" @submit.prevent=\"saveCooldown\"><label>Cooldown between meals (seconds)<input type=\"number\" min=\"1\" max=\"86400\" step=\"1\" v-model.number=\"cooldownInput\" required :disabled=\"sending\"></label><button class=\"pf-primary\" :disabled=\"sending || stale || !s.config\">Save cooldown</button></form><p>Saved: <b>{{s.config?.cooldownSeconds ?? '--'}} seconds</b> ? Device: <b>{{s.stock?.cooldownSeconds ?? '--'}} seconds</b></p><div class=\"pf-divider\"></div><h3>Connection &amp; data</h3><p>Device: {{s.online?'Online':'Offline'}} ? Broker: {{s.broker || 'unknown'}}</p><p>Telemetry updated: {{s.stock?.at ? format(s.stock.at):'No data'}}. Feeding requires telemetry no older than 10 seconds.</p><p class=\"pf-help\">Low-stock warning follows middleware status. No unsupported hardware settings are exposed. For an ACK timeout, inspect the device, then use the existing maintenance unlock in Node-RED Editor. The dashboard never auto-retries a feed.</p></section>\r\n  <footer class=\"pf-foot\">PET FEEDER / N05 <span>Powered by Node-RED + FlowFuse Dashboard 2.0 &middot; Live middleware data</span></footer>\r\n</main>\r\n</template>\r\n<script>\r\nexport default {\r\n data(){return {view:'overview',tabs:{overview:'Overview',schedule:'Schedule',history:'History',settings:'Settings'},days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],portions:{S:'Small',M:'Medium',L:'Large'},chosen:null,sending:false,day:1,draft:[],baseline:'[]',cooldownInput:10,filter:'all',now:Date.now(),dismissed:'',received:0,localError:''}},\r\n computed:{s(){return this.msg?.payload || {}},stale(){return !this.received || this.now-this.received>5000},noticeKey(){return String(this.s.notice?.at || '')},feedback(){if(this.localError)return this.localError;const n=this.s.notice;if(!n || this.noticeKey===this.dismissed || this.now-n.at>12000)return '';return this.describe(n)},feedbackPending(){return ['COMMAND_ISSUED','STARTED'].includes(this.s.notice?.result)},feedbackBad(){return !!this.localError || (this.s.notice?.result || '').startsWith('REJECTED_') || ['BLOCKED','ACK_TIMEOUT','SCHEDULE_SKIPPED'].includes(this.s.notice?.result)},filtered(){return (this.s.history || []).filter(h=>this.filter==='all' || (this.filter==='rejected'?h.result.startsWith('REJECTED'):h.result===this.filter))},draftDirty(){return JSON.stringify(this.draft)!==this.baseline},validDraft(){return this.draft.every(s=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(s.time) && ['S','M','L'].includes(s.portion)) && new Set(this.draft.map(s=>s.time)).size===this.draft.length}},\r\n watch:{msg:{immediate:true,handler(m){if(m?.topic!=='dashboard/snapshot')return;this.received=Date.now();if(!this.draftDirty)this.loadDay();if(!this.sending && document.activeElement?.type!=='number')this.cooldownInput=this.s.config?.cooldownSeconds ?? 10;if(this.s.notice?.at && this.s.notice.at!==this.lastNotice){this.lastNotice=this.s.notice.at;this.sending=false;if(['SCHEDULE_SAVED','CONFIG_SAVED'].includes(this.s.notice.result)){this.localError='';this.loadDay()}}if(this.chosen && this.s.selected!==this.chosen)this.chosen=null}}},\r\n mounted(){this.clock=setInterval(()=>{this.now=Date.now();if(this.stale){this.chosen=null;this.sending=false}},1000);this.send({topic:'inspect',payload:''})},unmounted(){clearInterval(this.clock);clearTimeout(this.wait)},\r\n methods:{select(p){this.chosen=p;this.send({topic:'select',payload:p})},feed(){if(!this.chosen || !this.s.canFeed || this.stale || this.sending)return;this.chosen=null;this.command('manual','')},command(topic,payload){this.localError='';this.sending=true;this.send({topic,payload});clearTimeout(this.wait);this.wait=setTimeout(()=>{if(this.sending){this.sending=false;this.localError='No controller confirmation received. Refresh state; do not automatically repeat a feed.'}},6000)},loadDay(){this.draft=JSON.parse(JSON.stringify(this.s.config?.weeklySchedule?.[String(this.day)] || []));this.baseline=JSON.stringify(this.draft)},changeDay(d){if(this.draftDirty && !window.confirm('Discard unsaved schedule changes?'))return;this.day=d;this.loadDay()},saveDay(){if(!this.validDraft)return;this.command('schedule/'+this.day,this.draft.map(s=>({...s})))},saveCooldown(){if(Number.isInteger(this.cooldownInput)&&this.cooldownInput>=1&&this.cooldownInput<=86400)this.command('cooldown',this.cooldownInput)},format(d){return new Date(d).toLocaleString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},source(s){return {MANUAL:'Manual',SCHEDULER:'Schedule',BUTTON:'Device button'}[s] || s},result(r){return {SUCCESS:'Completed',STARTED:'Feeding'}[r] || r.replaceAll('_',' ').toLowerCase()},describe(n){const reasons={SELECT_PORTION_FIRST:'Choose a fresh portion before every feed.',NO_FRESH_TELEMETRY:'Fresh, valid device telemetry is required.',EMPTY:'The food reservoir is empty.',CONFIG_NOT_CONFIRMED:'Waiting for the device to confirm cooldown.',COMMAND_PENDING:'A feeding command is already pending.',DEVICE_BUSY:'The device is busy.',TOO_SOON:'Please wait for cooldown to finish.',UPCOMING_SCHEDULE_CONFLICT:'This meal would conflict with the next scheduled meal.',SCHEDULE_COOLDOWN_CONFLICT:'Meals are too close for this cooldown. Saved configuration was not changed.',INVALID_SCHEDULE:'Check meal times and portions.',OUTCOME_UNKNOWN_MANUAL_VERIFICATION_REQUIRED:'ACK timeout: outcome unknown. Inspect the device before maintenance unlock.'};const texts={SUCCESS:'Meal completed: matching device acknowledgement received.',STARTED:'Device started feeding. Waiting for completion.',PORTION_SELECTED:'Portion '+n.portion+' selected. Ready when your device is.',COMMAND_ISSUED:'Command sent. Waiting for device acknowledgement.',SCHEDULE_SAVED:'Weekly schedule saved by the controller.',CONFIG_SAVED:'Cooldown saved. Waiting for device confirmation.',ACK_TIMEOUT:'Device acknowledgement timed out. Outcome unknown; inspect the device.'};return reasons[n.reason] || texts[n.result] || (n.result || 'Status updated').replaceAll('_',' ')} }\r\n}\r\n</script>\r\n<style>\r\n.pf{--ink:#22372f;--green:#27674f;--line:#dfe6e1;color:var(--ink);max-width:1260px;margin:auto;padding:32px 22px;font-family:Inter,Segoe UI,sans-serif}.pf *{box-sizing:border-box}.pf h1{font-size:clamp(30px,4vw,46px);line-height:1.15;letter-spacing:-1.8px;margin:12px 0}.pf h2{font-size:25px;line-height:1.3;letter-spacing:-.6px;margin:14px 0}.pf h3{font-size:17px;margin:12px 0}.pf p{font-size:14px;line-height:1.75;color:#63736a;margin:10px 0}.pf-head,.pf-section{display:flex;align-items:center;justify-content:space-between;gap:20px}.pf-eyebrow,.pf-label{font-size:11px;font-weight:700;letter-spacing:1.7px;color:#718376}.pf-eyebrow{color:var(--green)}.pf button,.pf input,.pf select{font:inherit}.pf button{cursor:pointer;transition:background .15s;min-height:44px}.pf button:disabled{opacity:.45;cursor:not-allowed}.pf button:focus-visible,.pf input:focus-visible,.pf select:focus-visible{outline:3px solid #dcaa53;outline-offset:3px}.pf-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:600;white-space:normal}.pf-badge.good{background:#e7f3eb;color:#256b48}.pf-badge.muted{background:#edf0ed;color:#63736a}.pf-badge.bad{background:#fbe9e6;color:#a53d30}.pf-badge.waiting{background:#fff1d5;color:#8b600f}.pf-nav{display:flex;gap:8px;margin:30px 0 22px;border-bottom:1px solid var(--line);padding-bottom:14px;flex-wrap:wrap}.pf-nav button,.pf-days button{border:0;background:transparent;color:#67776e;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600}.pf-nav button.active,.pf-days button.active{background:var(--green);color:white}.pf-nav>span{margin-left:auto;align-self:center;font-size:11px;color:#718376}.pf-alert{position:relative;padding:16px 42px 16px 18px;background:#fff4dc;border:1px solid #eedbb5;color:#79571e;border-radius:12px;font-size:13px;line-height:1.65;margin:16px 0}.pf-alert.success{background:#eaf5ee;color:#256b48;border-color:#c4dfcc}.pf-alert.danger{background:#fbece9;color:#9f3e30;border-color:#edcbc3}.pf-dismiss{position:absolute;right:5px;top:2px;border:0;background:transparent;padding:8px;color:inherit;font-size:22px!important}.pf-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.pf-card{background:white;border:1px solid var(--line);border-radius:18px;padding:25px;min-width:0}.pf-value{font-size:38px;font-weight:650;letter-spacing:-1.4px;margin:15px 0 8px}.pf-value.status{font-size:28px;line-height:1.4;min-height:48px}.pf .green{color:var(--green)}.pf-meter{height:7px;background:#eef2eb;border-radius:10px;overflow:hidden}.pf-meter i{display:block;height:100%;background:#80a78b;border-radius:10px}.pf-overview{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:18px}.pf-feed{background:#f0f5ee}.pf-portions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0 18px}.pf-portions button{display:flex;flex-direction:column;gap:5px;align-items:center;padding:18px;border:1px solid #d0ddcf;background:#fff;border-radius:13px;color:var(--ink)}.pf-portions strong{font-size:26px}.pf-portions span{font-size:12px}.pf-portions button.chosen{background:#d9e9d9;border:2px solid var(--green);padding:17px}.pf-primary,.pf-secondary,.pf-delete{padding:12px 22px;border-radius:10px;border:1px solid transparent;font-weight:600!important;font-size:14px!important}.pf-primary{background:var(--green);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:25px}.pf-primary:hover:not(:disabled){background:#1a4f3b}.pf-feed>.pf-primary{width:100%}.pf small{display:block;font-size:11px;line-height:1.6;color:#718376;margin-top:10px}.pf-secondary{background:#f2f5f0;color:var(--green);border-color:var(--line)}.pf-delete{background:#fff2ee;color:#a34234}.pf-link{background:transparent;border:0;font-size:13px!important;color:var(--green);padding:8px 0;font-weight:600}.pf-divider{height:1px;background:var(--line);margin:26px 0}.pf-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:25px 0;background:#f3f6f0;padding:7px;border-radius:13px}.pf-days button{padding:12px 5px;font-size:12px}.pf-days small{font-size:10px;margin-top:5px;color:inherit;opacity:.8}.pf-slot{display:grid;grid-template-columns:1fr 1fr auto;gap:15px;align-items:end;padding:18px 0;border-bottom:1px solid var(--line)}.pf label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#5d6f63;min-width:0}.pf input,.pf select{background:#fff;border:1px solid #cdd9ce;border-radius:9px;min-height:44px;padding:9px 12px;color:var(--ink);width:100%}.pf-actions{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:22px 0}.pf-empty{padding:45px 20px;text-align:center;background:#f8faf6;border-radius:12px;color:#718376;font-size:14px;margin:20px 0}.pf-help{font-size:12px!important}.pf-table-wrap{overflow:auto;margin-top:22px}.pf table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.pf th{font-size:11px;color:#718376;text-transform:uppercase;letter-spacing:1px;padding:15px 12px;background:#f4f7f1}.pf td{padding:18px 12px;border-bottom:1px solid var(--line)}.pf-settings{display:flex;align-items:end;gap:16px;margin:24px 0;max-width:650px}.pf-settings label{flex:1}.pf-foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:10px;letter-spacing:1px;color:#7c8c80;margin-top:30px;padding:12px 0}.pf-foot span{letter-spacing:0}@media(max-width:700px){.pf{padding:22px 8px}.pf-head{align-items:flex-start;flex-direction:column;gap:7px}.pf h1{letter-spacing:-1px}.pf-nav{gap:4px}.pf-nav button{padding:8px 12px;font-size:12px}.pf-nav>span{width:100%;margin:8px 0 0}.pf-metrics,.pf-overview{grid-template-columns:1fr}.pf-card{padding:20px}.pf-days{grid-template-columns:repeat(4,1fr)}.pf-slot{grid-template-columns:1fr 1fr}.pf-slot .pf-delete{grid-column:1/-1}.pf-section,.pf-settings{align-items:stretch;flex-direction:column}.pf-value{font-size:32px}.pf td,.pf th{padding:12px 7px;font-size:11px}.pf-primary{min-height:48px}}\r\n</style>\r\n",
+    "storeOutMessages": false,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "pf-widget",
+    "x": 1600,
+    "y": 1340,
+    "wires": [
+      [
+        "pf_ui_gateway"
+      ]
+    ]
+  },
+  {
+    "id": "pf_ui_gateway",
+    "type": "function",
+    "z": "9b23ee9d4b484e86",
+    "name": "UI contract allowlist / no MQTT",
+    "func": "// UI allowlist only: exact existing controller contracts, no MQTT output.\r\nconst t = msg.topic, p = msg.payload;\r\nconst client = msg._client?.socketId;\r\nconst owner = context.get('selectionOwner');\r\nif (t === 'select' && ['S','M','L'].includes(p)) {\r\n  context.set('selectionOwner', client || null);\r\n} else if (t === 'manual' && p === '') {\r\n  // Prevent one browser from consuming another browser's UI selection.\r\n  if (!client || client !== owner) return null;\r\n  context.set('selectionOwner', null);\r\n} else if (t === 'cooldown' && Number.isInteger(p) && p>=1 && p<=86400) {\r\n  // The controller performs schedule conflict checks and device sync.\r\n} else if (/^schedule\\/[1-7]$/.test(t || '') && Array.isArray(p) && p.length<=48 && p.every(s=>s && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s.time) && ['S','M','L'].includes(s.portion)) && new Set(p.map(s=>s.time)).size===p.length) {\r\n  msg.payload = p.map(s=>({time:s.time,portion:s.portion}));\r\n} else if (t === 'inspect') {\r\n  msg.payload = '';\r\n} else return null;\r\nreturn {topic:t,payload:msg.payload};\r\n",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "context.set('selectionOwner',null);",
+    "finalize": "",
+    "libs": [],
+    "x": 650,
+    "y": 1380,
+    "wires": [
+      [
+        "1cadaa7215fb4a50"
+      ]
+    ]
+  },
+  {
+    "id": "pf_ui_snapshot",
+    "type": "function",
+    "z": "9b23ee9d4b484e86",
+    "name": "Read-only Dashboard projection / accepted ACK history",
+    "func": "// Read-only projection of middleware state. Never sends hardware commands.\r\nconst now = Date.now();\r\nconst p = msg.payload || {};\r\nif (p.config && p.config.weeklySchedule) context.set('inspection', p);\r\nif (p.event === 'FEED' && p.commandId && ['STARTED','SUCCESS','REJECTED_BUSY','REJECTED_TOO_SOON','REJECTED_SENSOR','REJECTED_EMPTY','REJECTED_INVALID_PORTION','REJECTED_INVALID_COMMAND'].includes(p.result)) {\r\n  let history = context.get('history') || [];\r\n  const row = { ...p, timestamp: p.timestamp || new Date(now).toISOString() };\r\n  const i = history.findIndex(h => h.commandId === p.commandId);\r\n  if (i >= 0) history[i] = row; else history.unshift(row);\r\n  context.set('history', history.slice(0, 100));\r\n}\r\nif (p.result && !['CONFIG_SYNC_PENDING','CONFIG_SYNCED'].includes(p.result)) context.set('notice', {...p, at: now});\r\nconst inspection = context.get('inspection') || {};\r\nif (p.result === 'PORTION_SELECTED') inspection.selected = p.portion;\r\nif (['COMMAND_ISSUED','BLOCKED','UNLOCKED_WAIT_COOLDOWN'].includes(p.result)) inspection.selected = null;\r\ncontext.set('inspection', inspection);\r\nconst config = flow.get('feederConfig');\r\nconst stock = flow.get('lastStock');\r\nconst fresh = !!stock && Number.isFinite(stock.at) && now >= stock.at && now-stock.at <= 10000;\r\nconst pending = flow.get('pendingFeed') || null;\r\nconst cooldown = config ? Math.max(0, Math.ceil(((flow.get('lastFeedSuccess') || 0) + config.cooldownSeconds*1000-now)/1000)) : 0;\r\nconst valid = fresh && stock.sensorValid === true && Number.isInteger(stock.level) && stock.level >= 0 && stock.level <= 100;\r\nconst sync = fresh && config && stock.cooldownSeconds === config.cooldownSeconds;\r\nlet state = !fresh ? 'Offline' : !valid ? 'Sensor error' : pending?.timeoutReported ? 'ACK timeout' : pending?.startedAt ? 'Feeding' : pending ? 'Awaiting ACK' : stock.busy !== false ? 'Feeding' : cooldown ? 'Cooldown' : !sync ? 'Syncing config' : stock.level === 0 ? 'Empty' : 'Ready';\r\nconst history = context.get('history') || [];\r\nconst slots = [];\r\nconst local = new Date(now + 7*3600000);\r\nconst day = local.getUTCDay() || 7;\r\nconst weekStart = now - ((day-1)*86400000 + local.getUTCHours()*3600000 + local.getUTCMinutes()*60000 + local.getUTCSeconds()*1000 + local.getUTCMilliseconds());\r\nfor (const [d,list] of Object.entries(config?.weeklySchedule || {})) for (const s of list) {\r\n  const [h,m] = s.time.split(':').map(Number);\r\n  let at = weekStart+(Number(d)-1)*86400000+(h*60+m)*60000;\r\n  if (at <= now) at += 7*86400000;\r\n  slots.push({...s,day:Number(d),at});\r\n}\r\nslots.sort((a,b)=>a.at-b.at);\r\nreturn {topic:'dashboard/snapshot',payload:{mode:flow.get('dashboardMode') || 'LIVE',at:now,online:fresh,stock:stock || null,state,cooldown,config:config || null,selected:inspection.selected || null,pending,synced:!!sync,canFeed:state==='Ready',history,lastFeed:history.find(h=>h.result==='SUCCESS') || null,nextSchedule:slots[0] || null,notice:context.get('notice') || null,broker:flow.get('mqttBrokerStatus') || 'unknown'}};\r\n",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "context.set('inspection',null); context.set('notice',null);",
+    "finalize": "",
+    "libs": [],
+    "x": 1210,
+    "y": 1340,
+    "wires": [
+      [
+        "pf_ui_template"
+      ]
+    ]
+  },
+  {
+    "id": "pf_ui_poll",
+    "type": "inject",
+    "z": "9b23ee9d4b484e86",
+    "name": "UI read state / never tick or feed",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 3,
+    "topic": "inspect",
+    "payload": "",
+    "payloadType": "str",
+    "x": 270,
+    "y": 1340,
+    "wires": [
+      [
+        "1cadaa7215fb4a50"
+      ]
+    ]
+  },
+  {
+    "id": "pf_ui_note",
+    "type": "comment",
+    "z": "9b23ee9d4b484e86",
+    "name": "SV3 / UI -> allowlist -> controller; read-only state -> UI",
+    "info": "See dashboard/README.md. Original middleware nodes and wires retained.",
+    "x": 460,
+    "y": 1300,
+    "wires": []
   }
 ]
