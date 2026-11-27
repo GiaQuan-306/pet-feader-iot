@@ -8,3 +8,17 @@
 {"timestamp":"2026-10-27T11:56:54.865Z","localTime":"18:56:54 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mvqmrfc1-ezllhfqz"}
 {"timestamp":"2026-10-27T11:57:01.242Z","localTime":"18:57:01 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mvqmrkc1-ukp301hg"}
 {"timestamp":"2026-10-27T11:57:03.290Z","localTime":"18:57:03 27/10/2026","event":"FEED","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mvqmrkc1-ukp301hg"}
+{"timestamp":"2026-11-08T13:09:46.810Z","localTime":"20:09:46 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mw7uncma-xfw0r021","slot":"","late":false}
+{"timestamp":"2026-11-08T13:09:49.636Z","localTime":"20:09:49 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mw7uncma-xfw0r021","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:03.315Z","localTime":"20:10:03 8/11/2026","event":"FEED","source":"MANUAL","portion":"S","result":"REJECTED_TOO_SOON","commandId":"mw7unpas-2alo0mjz","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:07.346Z","localTime":"20:10:07 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mw7unseu-pdpu9jeo","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:13.058Z","localTime":"20:10:13 8/11/2026","event":"FEED","source":"MANUAL","portion":"S","result":"STARTED","commandId":"mw7unwwo-rbk4ryau","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:14.804Z","localTime":"20:10:14 8/11/2026","event":"FEED","source":"MANUAL","portion":"S","result":"SUCCESS","commandId":"mw7unwwo-rbk4ryau","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:27.714Z","localTime":"20:10:27 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mw7uo84p-z0zpqmq1","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:32.427Z","localTime":"20:10:32 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mw7uobrl-nfgsn4cm","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:39.198Z","localTime":"20:10:39 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mw7uoh1b-fz6x0duq","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:42.133Z","localTime":"20:10:42 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mw7uoh1b-fz6x0duq","slot":"","late":false}
+{"timestamp":"2026-11-08T13:14:00.790Z","localTime":"20:14:00 8/11/2026","event":"FEED","source":"SCHEDULER","portion":"L","result":"STARTED","commandId":"mw7ussll-njzxmpnl","slot":"2026-11-08|20:14","late":false}
+{"timestamp":"2026-11-08T13:14:04.468Z","localTime":"20:14:04 8/11/2026","event":"FEED","source":"SCHEDULER","portion":"L","result":"SUCCESS","commandId":"mw7ussll-njzxmpnl","slot":"2026-11-08|20:14","late":false}
+{"timestamp":"2026-11-08T13:14:32.862Z","localTime":"20:14:32 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mw7uth9z-hrszr4a9","slot":"","late":false}
+{"timestamp":"2026-11-08T13:14:35.554Z","localTime":"20:14:35 8/11/2026","event":"FEED","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mw7uth9z-hrszr4a9","slot":"","late":false}
