@@ -2,3 +2,5 @@ node-red/.runtime/
 node-red/flows_cred.json
 node-red/flows_cred.json.backup
 node-red/flows_cred.json.old
+.pio/
+.vscode/

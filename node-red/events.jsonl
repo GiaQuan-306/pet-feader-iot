@@ -46,3 +46,128 @@
 {"timestamp":"2026-10-27T11:57:33.808Z","localTime":"18:57:33 27/10/2026","event":"DEVICE_OFFLINE","reason":"No valid telemetry for >12 seconds"}
 {"timestamp":"2026-10-27T12:05:29.494Z","localTime":"19:05:29 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connecting","note":"Broker connection does NOT prove ESP32 is online"}
 {"timestamp":"2026-10-27T12:05:34.119Z","localTime":"19:05:34 27/10/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connected","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-11-08T13:01:18.043Z","localTime":"20:01:18 8/11/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connecting","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-11-08T13:01:18.492Z","localTime":"20:01:18 8/11/2026","event":"MQTT_BROKER_STATUS","status":"node-red:common.status.connected","note":"Broker connection does NOT prove ESP32 is online"}
+{"timestamp":"2026-11-08T13:01:20.051Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:25.056Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:30.087Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:35.106Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:40.123Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:45.157Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:50.173Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:01:55.204Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:00.222Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:05.256Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:10.289Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:15.321Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:20.322Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:25.356Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:30.388Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:35.421Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:40.438Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:45.441Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:50.459Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:02:55.492Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:00.503Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:05.521Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:10.536Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:15.554Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:20.583Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:25.605Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:30.635Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:35.652Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:40.669Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:45.670Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:50.687Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:03:55.730Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:00.753Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:05.770Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:10.783Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:15.816Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:20.836Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:25.853Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:30.883Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:35.906Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:40.933Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:45.955Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:50.973Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:04:56.006Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:01.036Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:06.037Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:11.071Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:16.102Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:21.122Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:26.135Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:31.168Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:36.186Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:41.221Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:46.251Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:51.268Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:05:56.302Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:01.309Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:06.320Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:11.343Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:16.372Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:21.401Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:26.434Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:27.279Z","localTime":"20:06:27 8/11/2026","event":"DEVICE_ONLINE","reason":"Telemetry received"}
+{"timestamp":"2026-11-08T13:06:31.451Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"VALUE_MISMATCH","retrySeconds":5}
+{"timestamp":"2026-11-08T13:06:36.494Z","event":"CONTROL","result":"CONFIG_SYNCED","cooldownSeconds":20}
+{"timestamp":"2026-11-08T13:07:11.697Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:07:16.717Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:07:18.451Z","localTime":"20:07:18 8/11/2026","event":"DEVICE_OFFLINE","reason":"No valid telemetry for >12 seconds"}
+{"timestamp":"2026-11-08T13:07:21.747Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:07:26.776Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":20,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:07:31.795Z","localTime":"20:07:31 8/11/2026","event":"DEVICE_ONLINE","reason":"Telemetry received"}
+{"timestamp":"2026-11-08T13:07:31.799Z","event":"CONTROL","result":"CONFIG_SYNCED","cooldownSeconds":20}
+{"timestamp":"2026-11-08T13:08:13.491Z","event":"CONTROL","result":"CONFIG_SAVED","cooldownSeconds":20}
+{"timestamp":"2026-11-08T13:09:06.859Z","localTime":"20:09:06 8/11/2026","event":"EMPTY","previousStatus":"NORMAL","foodLevelPercent":0,"distanceCm":26.2,"origin":"TELEMETRY_DERIVED"}
+{"timestamp":"2026-11-08T13:09:11.074Z","localTime":"20:09:11 8/11/2026","event":"NORMAL","previousStatus":"EMPTY","foodLevelPercent":34,"distanceCm":18.1,"origin":"TELEMETRY_DERIVED"}
+{"timestamp":"2026-11-08T13:09:26.002Z","event":"CONTROL","result":"CONFIG_SAVED","cooldownSeconds":10}
+{"timestamp":"2026-11-08T13:09:26.002Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":10,"reason":"VALUE_MISMATCH","retrySeconds":5}
+{"timestamp":"2026-11-08T13:09:29.443Z","event":"CONTROL","result":"CONFIG_SYNCED","cooldownSeconds":10}
+{"timestamp":"2026-11-08T13:09:44.475Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:09:46.018Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7uncma-xfw0r021","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:09:46.810Z","localTime":"20:09:46 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mw7uncma-xfw0r021","slot":"","late":false}
+{"timestamp":"2026-11-08T13:09:49.636Z","localTime":"20:09:49 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mw7uncma-xfw0r021","slot":"","late":false}
+{"timestamp":"2026-11-08T13:09:57.799Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:09:58.852Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"S"}
+{"timestamp":"2026-11-08T13:10:00.293Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:01.412Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"S"}
+{"timestamp":"2026-11-08T13:10:02.452Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7unpas-2alo0mjz","portion":"S","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:10:03.315Z","localTime":"20:10:03 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"S","result":"REJECTED_TOO_SOON","commandId":"mw7unpas-2alo0mjz","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:04.902Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:06.486Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7unseu-pdpu9jeo","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:10:07.346Z","localTime":"20:10:07 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mw7unseu-pdpu9jeo","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:08.515Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:08.821Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-11-08T13:10:09.873Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:10.229Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"S"}
+{"timestamp":"2026-11-08T13:10:10.571Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:11.811Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"S"}
+{"timestamp":"2026-11-08T13:10:12.312Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7unwwo-rbk4ryau","portion":"S","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:10:13.058Z","localTime":"20:10:13 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"S","result":"STARTED","commandId":"mw7unwwo-rbk4ryau","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:14.804Z","localTime":"20:10:14 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"S","result":"SUCCESS","commandId":"mw7unwwo-rbk4ryau","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:16.123Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:26.857Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7uo84p-z0zpqmq1","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:10:27.714Z","localTime":"20:10:27 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mw7uo84p-z0zpqmq1","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:31.237Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:31.569Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7uobrl-nfgsn4cm","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:10:32.427Z","localTime":"20:10:32 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"REJECTED_TOO_SOON","commandId":"mw7uobrl-nfgsn4cm","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:38.179Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:10:38.399Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7uoh1b-fz6x0duq","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:10:39.198Z","localTime":"20:10:39 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mw7uoh1b-fz6x0duq","slot":"","late":false}
+{"timestamp":"2026-11-08T13:10:42.133Z","localTime":"20:10:42 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mw7uoh1b-fz6x0duq","slot":"","late":false}
+{"timestamp":"2026-11-08T13:11:42.833Z","event":"CONTROL","result":"SCHEDULE_SAVED","days":["5"],"weeklySchedule":{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[],"7":[]}}
+{"timestamp":"2026-11-08T13:12:24.737Z","event":"CONTROL","result":"SCHEDULE_SAVED","days":["7"],"weeklySchedule":{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[],"7":[{"time":"20:14","portion":"L"}]}}
+{"timestamp":"2026-11-08T13:12:47.073Z","event":"CONTROL","result":"SCHEDULE_SAVED","days":["1"],"weeklySchedule":{"1":[{"time":"20:12","portion":"S"}],"2":[],"3":[],"4":[],"5":[],"6":[],"7":[{"time":"20:14","portion":"L"}]}}
+{"timestamp":"2026-11-08T13:14:00.009Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7ussll-njzxmpnl","portion":"L","origin":"SCHEDULER","slot":"2026-11-08|20:14"}
+{"timestamp":"2026-11-08T13:14:00.790Z","localTime":"20:14:00 8/11/2026","event":"FEED_STATE","source":"SCHEDULER","portion":"L","result":"STARTED","commandId":"mw7ussll-njzxmpnl","slot":"2026-11-08|20:14","late":false}
+{"timestamp":"2026-11-08T13:14:04.468Z","localTime":"20:14:04 8/11/2026","event":"FEED_STATE","source":"SCHEDULER","portion":"L","result":"SUCCESS","commandId":"mw7ussll-njzxmpnl","slot":"2026-11-08|20:14","late":false}
+{"timestamp":"2026-11-08T13:14:30.055Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"L"}
+{"timestamp":"2026-11-08T13:14:30.626Z","event":"CONTROL","result":"PORTION_SELECTED","portion":"M"}
+{"timestamp":"2026-11-08T13:14:31.991Z","event":"CONTROL","result":"COMMAND_ISSUED","commandId":"mw7uth9z-hrszr4a9","portion":"M","origin":"MANUAL","slot":""}
+{"timestamp":"2026-11-08T13:14:32.862Z","localTime":"20:14:32 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"STARTED","commandId":"mw7uth9z-hrszr4a9","slot":"","late":false}
+{"timestamp":"2026-11-08T13:14:35.554Z","localTime":"20:14:35 8/11/2026","event":"FEED_STATE","source":"MANUAL","portion":"M","result":"SUCCESS","commandId":"mw7uth9z-hrszr4a9","slot":"","late":false}
+{"timestamp":"2026-11-08T13:15:11.435Z","event":"CONTROL","result":"CONFIG_SYNC_PENDING","cooldownSeconds":10,"reason":"NO_FRESH_TELEMETRY","retrySeconds":5}
+{"timestamp":"2026-11-08T13:15:14.055Z","localTime":"20:15:14 8/11/2026","event":"DEVICE_OFFLINE","reason":"No valid telemetry for >12 seconds"}
